@@ -1191,8 +1191,18 @@
 
         <div class="form-row field-card">
           <label for="number-of-passengers">Passengers</label>
-          <input type="number" id="number-of-passengers" name="number-of-passengers" min="1" max="6" required />
-          <div id="passenger-warning"></div>
+          <p id="passenger-capacity-help">Up to 6 passengers per vehicle. Groups of 7 or more require an additional vehicle.</p>
+          <select id="number-of-passengers" name="number-of-passengers" required aria-describedby="passenger-capacity-help passenger-warning">
+            <option value="">Select</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7+ (additional vehicle required)</option>
+          </select>
+          <div id="passenger-warning" role="status" aria-live="polite"></div>
         </div>
 
         <div class="form-row full field-card">
@@ -1529,9 +1539,9 @@
           const customLocation = requiresAdditionalInstructions(pickup.value, dropoff.value);
 
           if (passengerCount > MAX_PASSENGERS) {
-            passengerWarning.textContent = "This vehicle accommodates a maximum of 6 passengers.";
+            passengerWarning.innerHTML = 'Additional vehicle required. <a href="tel:13406428686">Call SET at (340) 642-8686</a> with your exact passenger count for a coordinated quote.';
             passengerWarning.classList.add("show");
-            numPassengers.setCustomValidity("This vehicle accommodates a maximum of 6 passengers.");
+            numPassengers.setCustomValidity("Additional vehicle required. Call SET at (340) 642-8686 with your exact passenger count for a coordinated quote.");
           } else {
             passengerWarning.textContent = "";
             passengerWarning.classList.remove("show");
@@ -1584,7 +1594,7 @@
         }
 
         function updatePrice() {
-          const estimateReady = Boolean(serviceType.value);
+          const estimateReady = Boolean(serviceType.value) && Number(numPassengers.value) <= MAX_PASSENGERS;
 
           if (!estimateReady) {
             serviceEstimateLabel.style.display = "none";
@@ -1631,6 +1641,7 @@
         }
 
         function refreshForm() {
+          submitButton.disabled = Number(numPassengers.value) > MAX_PASSENGERS;
           enforceHoursRule();
           toggleFlightInfo();
           updateNotices();
@@ -1819,7 +1830,7 @@
         }
 
         function setSubmittingState(isSubmitting) {
-          submitButton.disabled = isSubmitting;
+          submitButton.disabled = isSubmitting || Number(numPassengers.value) > MAX_PASSENGERS;
           submitButton.textContent = isSubmitting ? "Sending..." : "Submit";
         }
 
@@ -1827,7 +1838,7 @@
         hoursRequested.addEventListener("change", refreshForm);
         pickup.addEventListener("change", refreshForm);
         dropoff.addEventListener("change", refreshForm);
-        numPassengers.addEventListener("input", refreshForm);
+        numPassengers.addEventListener("change", refreshForm);
         specialRequests.addEventListener("input", refreshForm);
         extraStop.addEventListener("change", refreshForm);
         stopDetails.addEventListener("input", refreshForm);
@@ -1890,7 +1901,7 @@
           }
 
           if ((Number.parseInt(numPassengers.value, 10) || 0) > MAX_PASSENGERS) {
-            alert("This vehicle accommodates a maximum of 6 passengers.");
+            alert("Additional vehicle required. Call SET at (340) 642-8686 with your exact passenger count for a coordinated quote.");
             return;
           }
 

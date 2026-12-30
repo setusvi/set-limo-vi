@@ -506,7 +506,8 @@
         <div class="field-row">
           <div class="field-group">
             <label for="passengers">Passengers</label>
-            <select id="passengers" name="passengers" required>
+            <p id="passenger-capacity-help">Up to 6 passengers per vehicle. Groups of 7 or more require an additional vehicle.</p>
+            <select id="passengers" name="passengers" required aria-describedby="passenger-capacity-help passenger-warning">
               <option value="">Select</option>
               <option value="1">1</option>
               <option value="2">2</option>
@@ -514,7 +515,9 @@
               <option value="4">4</option>
               <option value="5">5</option>
               <option value="6">6</option>
+              <option value="7">7+ (additional vehicle required)</option>
             </select>
+            <p id="passenger-warning" role="status" aria-live="polite" hidden>Additional vehicle required. <a href="tel:13406428686">Call SET at (340) 642-8686</a> with your exact passenger count for a coordinated quote.</p>
           </div>
           <div class="field-group">
             <label for="roundtrip">Round Trip</label>
@@ -885,7 +888,7 @@
       }
 
       function requiresManualPricing() {
-        return isStJohnLocation(pickup, pickupCustom)
+        return Number(passengers.value) > 6 || isStJohnLocation(pickup, pickupCustom)
           || isStJohnLocation(dropoff, dropoffCustom)
           || (roundtrip.value === 'yes' && isStJohnLocation(returnPickup, returnPickupCustom))
           || (roundtrip.value === 'yes' && isStJohnLocation(returnDropoff, returnDropoffCustom))
@@ -893,6 +896,7 @@
       }
 
       function getPricingText() {
+        if (Number(passengers.value) > 6) return 'Quote required for an additional vehicle. Call SET with your exact passenger count.';
         if (requiresManualPricing()) {
           return 'Standard St. Thomas private transfers are $180 each way for up to 6 passengers. St. John-connected and custom-location trips require confirmation before final pricing.';
         }
@@ -970,7 +974,7 @@
         if (!isFilled(dropoff)) return false;
         if (pickup.value === 'Other / Custom Location' && !isFilled(pickupCustom)) return false;
         if (dropoff.value === 'Other / Custom Location' && !isFilled(dropoffCustom)) return false;
-        if (!isFilled(passengers)) return false;
+        if (!isFilled(passengers) || Number(passengers.value) > 6) return false;
         if (!isFilled(roundtrip)) return false;
         if (flightNumberField.required && !isFilled(flightNumberField)) return false;
 
@@ -987,6 +991,9 @@
       }
 
       function updateReviewActionVisibility() {
+        const overflow = Number(passengers.value) > 6;
+        document.getElementById('passenger-warning').hidden = !overflow;
+        passengers.setCustomValidity(overflow ? 'Additional vehicle required. Call SET at (340) 642-8686 with your exact passenger count for a coordinated quote.' : '');
         const ready = isReviewReady();
         formActions.classList.toggle('is-hidden', !ready);
         reviewBtn.disabled = !ready;
@@ -1216,6 +1223,7 @@
         const eventName = el.tagName === 'SELECT' ? 'change' : 'input';
         el.addEventListener(eventName, function () {
           hidePanels();
+          if (el === passengers) updatePricingNote();
           updateReviewActionVisibility();
         });
       });
@@ -1236,6 +1244,7 @@
 
       reviewBtn.addEventListener('click', function () {
         updateRouteDependentFields();
+        if (Number(passengers.value) > 6) return;
 
         if (hasBlockedRoute().hasBlocked) return;
         if (!bookingForm.reportValidity()) return;
@@ -1260,6 +1269,7 @@
 
       bookingForm.addEventListener('submit', async function (event) {
         event.preventDefault();
+        if (Number(passengers.value) > 6) return;
         updateRouteDependentFields();
 
         if (!reviewPanel.classList.contains('is-visible')) {

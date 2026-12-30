@@ -620,7 +620,7 @@
 
         <div class="pricing-note" id="pricingNote">
           <span class="pricing-title">Pricing</span>
-          <p class="pricing-text" id="pricingText">Standard St. Thomas private transfers are $180 each way for up to 6 passengers. St. John-connected and custom-location trips require confirmation before final pricing.</p>
+          <p class="pricing-text" id="pricingText">Standard St. Thomas airport transfers: $225 one-way / $450 round trip for up to six passengers. Select your route and passengers for the estimate.</p>
         </div>
 
         <div class="actions is-hidden" id="formActions">
@@ -730,6 +730,7 @@
     <p><strong>Trip Details Confirmed:</strong> {{policy_agreed}}</p>
   -->
 
+  <script src="pricing-policy.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       const pickup = document.getElementById('pickup');
@@ -887,25 +888,25 @@
           || (roundtrip.value === 'yes' && isCustomLocation(returnDropoff));
       }
 
+      const KNOWN_ST_THOMAS = new Set(["Bluebeard's Castle","Bolongo Bay Beach Resort","Bunker Hill Hotel","Buoy Haus Beach Resort St. Thomas, Autograph Collection","Charlotte Amalie","Cyril E. King Airport","Emerald Beach Resort","Lindbergh Bay Hotel and Villas","Mafolie Hotel & Restaurant","Marriott's Frenchman's Cove","Red Hook Ferry Terminal","The Pink Palm Hotel","The Ritz-Carlton, St. Thomas","The Westin St. Thomas Beach Resort & Spa","Windward Passage Hotel"]);
+      function pricingLeg(from,to) {
+        return {ready:Boolean(from&&to),known:KNOWN_ST_THOMAS.has(from)&&KNOWN_ST_THOMAS.has(to),same:from===to,airport:from==="Cyril E. King Airport"||to==="Cyril E. King Airport"};
+      }
+
+      function currentPricing() {
+        const legs=[pricingLeg(pickup.value,dropoff.value)];
+        if(roundtrip.value==='yes') legs.push(pricingLeg(returnPickup.value,returnDropoff.value));
+        return window.SET_PUBLIC_PRICING.preview({passengerCount:passengers.value,service:"transfer",legs});
+      }
+
       function requiresManualPricing() {
-        return Number(passengers.value) > 6 || isStJohnLocation(pickup, pickupCustom)
-          || isStJohnLocation(dropoff, dropoffCustom)
-          || (roundtrip.value === 'yes' && isStJohnLocation(returnPickup, returnPickupCustom))
-          || (roundtrip.value === 'yes' && isStJohnLocation(returnDropoff, returnDropoffCustom))
-          || hasCustomLocationSelected();
+        return currentPricing().kind==="review";
       }
 
       function getPricingText() {
-        if (Number(passengers.value) > 6) return 'Quote required for an additional vehicle. Call SET with your exact passenger count.';
-        if (requiresManualPricing()) {
-          return 'Standard St. Thomas private transfers are $180 each way for up to 6 passengers. St. John-connected and custom-location trips require confirmation before final pricing.';
-        }
-
-        if (roundtrip.value === 'yes') {
-          return 'Standard St. Thomas round-trip private transfer: $360 for up to 6 passengers.';
-        }
-
-        return 'Standard St. Thomas private transfer: $180 each way for up to 6 passengers.';
+        const result=currentPricing();
+        if(result.kind!=="estimate") return result.reason;
+        return "Estimated "+(result.airport?"St. Thomas airport":"St. Thomas point-to-point")+" transfer: $"+result.total+". Final terms are confirmed by SET.";
       }
 
       function updatePricingNote() {

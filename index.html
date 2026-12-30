@@ -1215,7 +1215,7 @@
         <div id="price-breakdown" class="form-row full" style="display: none;">
           <div id="base-rate-row" class="estimate-row">
             <span>Base transfer rate</span>
-            <span>$<span id="breakdown-base">180</span></span>
+            <span>$<span id="breakdown-base"></span></span>
           </div>
           <div id="st-john-adjustment-row" class="estimate-row" style="display: none;">
             <span>St. John coordination</span>
@@ -1231,11 +1231,11 @@
           </div>
           <div id="estimate-total-row" class="estimate-row estimate-total">
             <span>Estimated total</span>
-            <span>$<span id="total-price">180</span></span>
+            <span>$<span id="total-price"></span></span>
           </div>
           <div id="review-estimate-message" class="estimate-note">Chauffeur, event, hourly, and daily service requests are reviewed based on requested time and itinerary.</div>
           <div class="estimate-confirmation">Final terms are confirmed before service.</div>
-          <div id="st-john-estimate-note" class="estimate-note">St. John estimate starts at $700 before capacity or round-trip adjustment.</div>
+          <div id="st-john-estimate-note" class="estimate-note">St. John-connected trips require a coordinated quote.</div>
           <div id="extra-stop-estimate-note" class="estimate-note">Extra stop requested. Extra stops may affect the final rate.</div>
         </div>
 
@@ -1272,19 +1272,14 @@
     </div>
   </footer>
 
+  <script src="pricing-policy.js"></script>
   <script>
     (function () {
       "use strict";
 
-      const BASE_RATE = 180;
-      const ST_JOHN_ADJUSTMENT = 520;
-      const INCLUDED_PASSENGERS = 4;
       const MAX_PASSENGERS = 6;
-      const EXTRA_PASSENGER_RATE_STANDARD = 25;
-      const EXTRA_PASSENGER_RATE_ST_JOHN = 100;
-      const CHARTER_MINIMUM = 600;
       const CHARTER_INCLUDED_HOURS = 5;
-      const CHARTER_OVERTIME_RATE = 120;
+      const KNOWN_ST_THOMAS = new Set(["cyril-e-king-airport","crown-bay-cruise-port","downtown-charlotte-amalie","havensight-cruise-port","red-hook","hampton-by-hilton-st-thomas","ritz-carlton-st-thomas","westin-frenchmans-reef","buoy-haus-frenchmans-reef","marriotts-frenchmans-cove","secret-harbour-beach-resort","bolongo-bay-beach-resort","margaritaville-vacation-club-st-thomas","sapphire-beach-resort","emerald-beach-resort","point-pleasant-resort"]);
       const AIRPORT_VALUE = "cyril-e-king-airport";
       const ST_JOHN_VALUE = "st-john";
       const CUSTOM_LOCATION_VALUES = ["hotel-resort-not-listed", "villa-private-residence", "other"];
@@ -1318,32 +1313,8 @@
         return CUSTOM_LOCATION_VALUES.includes(pickupValue) || CUSTOM_LOCATION_VALUES.includes(dropoffValue);
       }
 
-      function calculateTotal(options) {
-        const requestedPassengerCount = Number.parseInt(options.passengerCount, 10) || 1;
-        const passengerCount = Math.min(Math.max(requestedPassengerCount, 1), MAX_PASSENGERS);
-        const stJohnTrip = Boolean(options.stJohnTrip);
-        const roundTrip = Boolean(options.roundTrip);
-        const serviceType = options.serviceType || "transfer";
-        const extraPassengerRate = stJohnTrip ? EXTRA_PASSENGER_RATE_ST_JOHN : EXTRA_PASSENGER_RATE_STANDARD;
-        const extraCharge = Math.max(passengerCount - INCLUDED_PASSENGERS, 0) * extraPassengerRate;
-        const serviceMultiplier = 1;
-        const roundMultiplier = roundTrip ? 2 : 1;
-        const stJohnAdjustment = stJohnTrip ? ST_JOHN_ADJUSTMENT : 0;
-        const total = (BASE_RATE + stJohnAdjustment + extraCharge) * serviceMultiplier * roundMultiplier;
-
-        return {
-          baseRate: BASE_RATE,
-          stJohnAdjustment,
-          extraCharge,
-          serviceMultiplier,
-          roundMultiplier,
-          total
-        };
-      }
-
-      function calculateCharterTotal(hours) {
-        const requestedHours = Math.max(Number.parseInt(hours, 10) || CHARTER_INCLUDED_HOURS, CHARTER_INCLUDED_HOURS);
-        return CHARTER_MINIMUM + Math.max(requestedHours - CHARTER_INCLUDED_HOURS, 0) * CHARTER_OVERTIME_RATE;
+      function pricingLeg(from, to) {
+        return {ready:Boolean(from&&to),known:KNOWN_ST_THOMAS.has(from)&&KNOWN_ST_THOMAS.has(to),same:from===to,airport:isAirportRoute(from,to)};
       }
 
       function getLocalDateInputValue(date) {
@@ -1392,24 +1363,14 @@
       }
 
       function runSelfTests() {
-        const standard = calculateTotal({ passengerCount: 1, stJohnTrip: false, roundTrip: false, serviceType: "transfer" });
-        console.assert(standard.total === 180, "Standard one-way transfer should total 180");
-
-        const stJohn = calculateTotal({ passengerCount: 1, stJohnTrip: true, roundTrip: false, serviceType: "transfer" });
-        console.assert(stJohn.total === 700, "St. John one-way transfer should total 700");
-
-        const sixPassenger = calculateTotal({ passengerCount: 6, stJohnTrip: false, roundTrip: false, serviceType: "transfer" });
-        console.assert(sixPassenger.extraCharge === 50, "Six-passenger standard trip should add 50");
-
-        const roundTrip = calculateTotal({ passengerCount: 1, stJohnTrip: false, roundTrip: true, serviceType: "transfer" });
-        console.assert(roundTrip.total === 360, "Round trip standard transfer should total 360");
-
-        console.assert(calculateCharterTotal(5) === 600, "Five-hour charter should total 600");
-        console.assert(calculateCharterTotal(6) === 720, "Six-hour charter should total 720");
-
-        console.assert(requiresAdditionalInstructions("other", "red-hook") === true, "Other pickup should require additional instructions");
-        console.assert(requiresAdditionalInstructions("villa-private-residence", "cyril-e-king-airport") === true, "Villa pickup should require additional instructions");
-        console.assert(requiresAdditionalInstructions("cyril-e-king-airport", "red-hook") === false, "Standard route should not require additional instructions");
+        const leg = pricingLeg("cyril-e-king-airport","red-hook");
+        const reverse = pricingLeg("red-hook","cyril-e-king-airport");
+        const p=window.SET_PUBLIC_PRICING;
+        console.assert(p.preview({passengerCount:1,service:"transfer",legs:[leg]}).total===225,"Airport one way");
+        console.assert(p.preview({passengerCount:6,service:"transfer",legs:[leg,reverse]}).total===450,"Six passenger airport round trip");
+        console.assert(p.preview({passengerCount:7,service:"transfer",legs:[leg]}).kind==="review","Additional vehicle requires a quote");
+        console.assert(p.preview({passengerCount:1,service:"private-charter",legs:[leg]}).kind==="review","Charter quote only");
+        console.assert(requiresAdditionalInstructions("other","red-hook")===true,"Other pickup requires instructions");
       }
 
       document.addEventListener("DOMContentLoaded", function () {
@@ -1569,75 +1530,30 @@
           }
         }
 
-        function updateReviewEstimateMessage() {
-          const stJohnText = isStJohnRoute(pickup.value, dropoff.value) ? " St. John coordination requires final review." : "";
-          const extraStopText = extraStop.checked ? " Extra stops may affect the final rate." : "";
-
-          if (serviceType.value === "private-charter") {
-            const selectedHours = Math.min(Math.max(Number.parseInt(hoursRequested.value, 10) || CHARTER_INCLUDED_HOURS, CHARTER_INCLUDED_HOURS), 12);
-            const selectedEstimate = calculateCharterTotal(selectedHours);
-            reviewEstimateMessage.textContent = "Private Charter: $600 minimum includes up to 5 continuous reserved hours. Selected estimate: $" + selectedEstimate + " for " + selectedHours + " hours. Additional time after 5 hours is $120/hr ($60 per half hour). Ordinary waiting during the reserved charter period is included. Charter time continues until final release." + stJohnText + extraStopText;
-            return;
-          }
-
-          if (serviceType.value === "multi-day") {
-            reviewEstimateMessage.textContent = "Multi-Day / On-Call Transportation: Request for Quote / Owner Review. Pricing is based on the proposed dates, availability window, and itinerary." + stJohnText + extraStopText;
-            return;
-          }
-
-          if (serviceType.value === "event") {
-            reviewEstimateMessage.textContent = "Event Service: Request for Quote / Owner Review based on requested time, itinerary, and vehicle availability." + stJohnText + extraStopText;
-            return;
-          }
-
-          reviewEstimateMessage.textContent = "Standard St. Thomas point-to-point transfer starts at $180.";
+        function currentPricing() {
+          const legs=[pricingLeg(pickup.value,dropoff.value)];
+          if(roundTrip.checked) legs.push(pricingLeg(dropoff.value,pickup.value));
+          return window.SET_PUBLIC_PRICING.preview({passengerCount:numPassengers.value,service:serviceType.value,extraStop:extraStop.checked,legs});
         }
 
         function updatePrice() {
-          const estimateReady = Boolean(serviceType.value) && Number(numPassengers.value) <= MAX_PASSENGERS;
-
-          if (!estimateReady) {
-            serviceEstimateLabel.style.display = "none";
-            priceBreakdown.style.display = "none";
-            return;
-          }
-
-          serviceEstimateLabel.style.display = "block";
-          priceBreakdown.style.display = "block";
-
-          const stJohnTrip = isStJohnRoute(pickup.value, dropoff.value);
-          const reviewBasedService = serviceType.value && serviceType.value !== "transfer";
-          const result = calculateTotal({
-            passengerCount: numPassengers.value,
-            stJohnTrip,
-            roundTrip: roundTrip.checked,
-            serviceType: serviceType.value
-          });
-
-          if (reviewBasedService) {
-            updateReviewEstimateMessage();
-            baseRateRow.style.display = "none";
-            stJohnAdjustmentRow.style.display = "none";
-            passengerAdjustmentRow.style.display = "none";
-            roundTripAdjustmentRow.style.display = "none";
-            estimateTotalRow.style.display = "none";
-            reviewEstimateMessage.style.display = "block";
-            stJohnEstimateNote.style.display = "none";
-            extraStopEstimateNote.style.display = "none";
-            return;
-          }
-
-          baseRateRow.style.display = "flex";
-          estimateTotalRow.style.display = "flex";
-          reviewEstimateMessage.style.display = "none";
-          breakdownBase.textContent = String(result.baseRate);
-          breakdownStJohn.textContent = String(result.stJohnAdjustment);
-          breakdownExtra.textContent = String(result.extraCharge);
-          roundTripMultiplierEl.textContent = String(result.roundMultiplier);
-          stJohnAdjustmentRow.style.display = result.stJohnAdjustment > 0 ? "flex" : "none";
-          passengerAdjustmentRow.style.display = result.extraCharge > 0 ? "flex" : "none";
-          roundTripAdjustmentRow.style.display = result.roundMultiplier > 1 ? "flex" : "none";
-          totalPriceEl.textContent = String(result.total);
+          const show=Boolean(serviceType.value)&&Number(numPassengers.value)<=MAX_PASSENGERS;
+          serviceEstimateLabel.style.display=show?"block":"none";
+          priceBreakdown.style.display=show?"block":"none";
+          const result=currentPricing();
+          const numeric=show&&result.kind==="estimate";
+          baseRateRow.style.display=numeric?"flex":"none";
+          estimateTotalRow.style.display=numeric?"flex":"none";
+          stJohnAdjustmentRow.style.display="none";
+          passengerAdjustmentRow.style.display="none";
+          roundTripAdjustmentRow.style.display=numeric&&result.roundMultiplier>1?"flex":"none";
+          reviewEstimateMessage.style.display=show&&!numeric?"block":"none";
+          reviewEstimateMessage.textContent=result.reason||"";
+          breakdownBase.textContent=numeric?String(result.baseRate):"";
+          totalPriceEl.textContent=numeric?String(result.total):"";
+          roundTripMultiplierEl.textContent=numeric?String(result.roundMultiplier):"";
+          stJohnEstimateNote.style.display="none";
+          extraStopEstimateNote.style.display="none";
         }
 
         function refreshForm() {
@@ -1726,35 +1642,8 @@
         }
 
         function getPricingText() {
-          const stJohnTrip = isStJohnRoute(pickup.value, dropoff.value);
-
-          if (serviceType.value === "private-charter") {
-            const selectedHours = Math.min(Math.max(Number.parseInt(hoursRequested.value, 10) || CHARTER_INCLUDED_HOURS, CHARTER_INCLUDED_HOURS), 12);
-            const selectedEstimate = calculateCharterTotal(selectedHours);
-            return addPaymentTerms("Private Charter: $600 minimum includes up to 5 continuous reserved hours. Selected estimate: $" + selectedEstimate + " for " + selectedHours + " hours. Additional time after 5 hours is $120/hr ($60 per half hour). Ordinary waiting during the reserved charter period is included. Charter time continues until final release." + (stJohnTrip ? " St. John coordination requires final review." : "") + (extraStop.checked ? " Extra stops may affect the final rate." : ""));
-          }
-
-          if (serviceType.value === "multi-day") {
-            return addPaymentTerms("Multi-Day / On-Call Transportation: Request for Quote / Owner Review. Pricing is based on proposed dates, availability window, itinerary, and vehicle availability." + (stJohnTrip ? " St. John coordination requires final review." : "") + (extraStop.checked ? " Extra stops may affect the final rate." : ""));
-          }
-
-          if (serviceType.value === "event") {
-            return addPaymentTerms("Event Service: Request for Quote / Owner Review based on requested time, itinerary, and vehicle availability." + (stJohnTrip ? " St. John coordination requires final review." : "") + (extraStop.checked ? " Extra stops may affect the final rate." : ""));
-          }
-
-          if (stJohnTrip && extraStop.checked) {
-            return addPaymentTerms("Estimated request total: $" + totalPriceEl.textContent + ". St. John coordination and extra stop require final review.");
-          }
-
-          if (stJohnTrip) {
-            return addPaymentTerms("Estimated request total: $" + totalPriceEl.textContent + ". St. John trips require additional coordination before final confirmation.");
-          }
-
-          if (extraStop.checked) {
-            return addPaymentTerms("Estimated request total: $" + totalPriceEl.textContent + ". Extra stops may affect the final rate.");
-          }
-
-          return addPaymentTerms("Estimated request total: $" + totalPriceEl.textContent + ".");
+          const result=currentPricing();
+          return addPaymentTerms(result.kind==="estimate"?"Estimated request total: $"+result.total+".":result.reason);
         }
 
         function buildTemplateParams() {
@@ -1786,7 +1675,7 @@
             hours_requested: hoursRequested.value ? hoursRequested.value + (hoursRequested.value === "1" ? " hour" : " hours") : "",
             policy_agreed: "Not applicable.",
             payment_terms: PAYMENT_TERMS,
-            manual_confirmation_required: (serviceType.value !== "transfer" || isStJohnRoute(pickup.value, dropoff.value)) ? "Yes" : "No",
+            manual_confirmation_required: currentPricing().kind === "estimate" ? "No" : "Yes",
             to_email: getFieldValue(email.value, ""),
             customer_email: getFieldValue(email.value, ""),
             reply_to: getFieldValue(email.value, ""),

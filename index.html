@@ -6,7 +6,7 @@
   <title>S.E.T. | Superb Executive Transportation</title>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="booking-config.js" defer></script>
   <style>
     html {
       scroll-padding-top: 80px;
@@ -1220,6 +1220,8 @@
           <textarea id="stop-details" name="stop-details" rows="2" placeholder="Stop location, timing, or quick note"></textarea>
         </div>
 
+        <div id="pickup-address-group" class="form-row full field-card" hidden><label for="pickup-address">Exact pickup address</label><input type="text" id="pickup-address" maxlength="240" disabled></div>
+        <div id="dropoff-address-group" class="form-row full field-card" hidden><label for="dropoff-address">Exact drop-off address</label><input type="text" id="dropoff-address" maxlength="240" disabled></div>
         <div id="return-trip-section" class="form-row full" style="display: none;">
           <div class="return-trip-grid">
             <div class="date-field">
@@ -1235,6 +1237,7 @@
           </div>
         </div>
 
+        <div id="return-flight-group" class="form-row full field-card" hidden><label for="return-flight-number">Return arriving flight</label><input type="text" id="return-flight-number" maxlength="15" disabled></div>
         <div id="flight-info" class="form-row full" style="display: none;">
           <div class="flight-grid">
             <div>
@@ -1332,6 +1335,8 @@
             <p id="review-policy-links" class="estimate-confirmation">Please review our <a href="terms.html" target="_blank" rel="noopener noreferrer" style="color:var(--bronze-light);text-decoration:underline;">Terms &amp; Conditions</a> and <a href="privacy.html" target="_blank" rel="noopener noreferrer" style="color:var(--bronze-light);text-decoration:underline;">Privacy Policy</a>.</p>
             <button type="button" id="edit-reservation">Edit Request</button>
           </section>
+          <div id="public-verification"></div><p id="homepage-status" role="status" aria-live="polite" style="overflow-wrap:anywhere"></p>
+          <button type="button" id="start-another-request" hidden style="display:none">Start another request</button>
           <button type="submit" id="submit-button">Review Reservation Request</button>
         </div>
       </form>
@@ -1375,15 +1380,7 @@
       const AIRPORT_VALUE = "cyril-e-king-airport";
       const ST_JOHN_VALUE = "st-john";
       const CUSTOM_LOCATION_VALUES = ["hotel-resort-not-listed", "villa-private-residence", "other"];
-      const EMAILJS_PUBLIC_KEY = "NOK9sJ5BhK_ywij8U";
-      const EMAILJS_SERVICE_ID = "service_dmvxcdi";
-      const EMAILJS_ADMIN_TEMPLATE_ID = "template_ysacch6";
-      const EMAILJS_CUSTOMER_TEMPLATE_ID = "template_o15zm0b";
       const PAYMENT_TERMS = "Payment is required to confirm service. Deposits, booking fees, and reservation payments are non-refundable once service is confirmed, unless Superb Executive Transportation cancels the service or agrees otherwise in writing.";
-
-      if (window.emailjs) {
-        emailjs.init(EMAILJS_PUBLIC_KEY);
-      }
 
       function getRequiredElement(id) {
         const element = document.getElementById(id);
@@ -1491,7 +1488,22 @@
         const submitButton = getRequiredElement("submit-button");
         const reservationReview = getRequiredElement("reservation-review");
         const reviewList = getRequiredElement("reservation-review-list");
+        const pickupAddress=getRequiredElement("pickup-address"),dropoffAddress=getRequiredElement("dropoff-address"),returnFlight=getRequiredElement("return-flight-number"),statusPanel=getRequiredElement("homepage-status"),newButton=getRequiredElement("start-another-request");
+        const PUBLIC_CONFIG=()=>window.SET_BOOKING_PUBLIC_CONFIG;
         let reviewedRequest = null;
+        let received=false,activeReference=null,reviewGeneration=0;
+        const retryKey="SET-PUBLIC-BOOKING-REQUEST-V2";
+        function actualPlace(place,address){return CUSTOM_LOCATION_VALUES.includes(place.value)?address.value.trim():getSelectText(place);}
+        function toggleExtraFields(){
+          for(const [place,address] of [[pickup,pickupAddress],[dropoff,dropoffAddress]]){
+            const active=CUSTOM_LOCATION_VALUES.includes(place.value);address.parentElement.hidden=!active;address.parentElement.style.display=active?"block":"none";address.disabled=!active;address.required=active;if(!active)address.value="";
+          }
+          const needed=serviceType.value==="transfer"&&roundTrip.checked&&dropoff.value===AIRPORT_VALUE;
+          returnFlight.parentElement.hidden=!needed;returnFlight.parentElement.style.display=needed?"block":"none";returnFlight.disabled=!needed;returnFlight.required=needed;if(!needed)returnFlight.value="";
+          const row=roundTrip.closest(".round-trip-row");
+          row.style.display=serviceType.value==="transfer"?"":"none";
+          if(serviceType.value!=="transfer"){roundTrip.checked=false;returnTripSection.style.display="none";returnDate.required=false;returnTime.required=false;returnDate.value="";returnTime.value="";}
+        }
         let submitting = false;
         const numPassengers = getRequiredElement("number-of-passengers");
         const passengerWarning = getRequiredElement("passenger-warning");
@@ -1621,7 +1633,7 @@
           const passengerCount = partyCount() || 1;
           updateOverflow();
           const stJohnTrip = isStJohnRoute(pickup.value, dropoff.value);
-          const sameRoute = Boolean(serviceType.value !== "private-charter" && pickup.value && dropoff.value && pickup.value === dropoff.value);
+          const sameRoute = Boolean(serviceType.value === "transfer" && pickup.value && dropoff.value && pickup.value === dropoff.value);
           const customLocation = requiresAdditionalInstructions(pickup.value, dropoff.value);
 
           if (passengerCount > MAX_PASSENGERS) {
@@ -1696,7 +1708,9 @@
         }
 
         function refreshForm() {
-          submitButton.disabled = submitting || !validOverflow();
+          submitButton.disabled = received || submitting || !validOverflow();
+          if(received)return;
+          toggleExtraFields();
           enforceHoursRule();
           toggleFlightInfo();
           updateNotices();
@@ -1849,44 +1863,54 @@
           };
         }
 
-        async function submitBookingRequest() {
-          if (!window.emailjs) {
-            throw new Error("EmailJS is not loaded.");
-          }
-
-          const templateParams = buildTemplateParams();
-
-          try {
-            await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_ADMIN_TEMPLATE_ID, templateParams);
-          } catch (adminError) {
-            console.error("Admin EmailJS send failed:", adminError);
-            throw new Error("Admin EmailJS send failed: " + (adminError && (adminError.text || adminError.message || adminError.status) ? (adminError.text || adminError.message || adminError.status) : "Unknown EmailJS error"));
-          }
-
-          if (EMAILJS_CUSTOMER_TEMPLATE_ID) {
-            try {
-              await new Promise(function (resolve) {
-                setTimeout(resolve, 1100);
-              });
-              await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_CUSTOMER_TEMPLATE_ID, templateParams);
-              return { adminEmailSent: true, customerEmailSent: true };
-            } catch (customerError) {
-              console.error("Customer EmailJS send failed:", customerError);
-              return { adminEmailSent: true, customerEmailSent: false };
+        function readRetry(){try{return JSON.parse(localStorage.getItem(retryKey)||"null")}catch{throw Error("Retry storage unavailable. No request sent. Please call SET.")}}
+        function setRetry(v){try{localStorage.setItem(retryKey,JSON.stringify(v))}catch{throw Error("Retry storage unavailable. No request sent. Please call SET.")}}
+        function requestLock(fn){if(!navigator.locks?.request)throw Error("Secure booking retry is unavailable in this browser. Please call SET.");return navigator.locks.request(retryKey,{mode:"exclusive"},fn)}
+        function showReceived(r,stored=false){
+          received=true;activeReference=r.reference;
+          statusPanel.textContent="Request received: "+r.reference+". Awaiting SET acceptance. "+(stored?"Contact SET for updates.":r.estimate==null?"Rate pending owner review.":"Estimated $"+(r.estimate/100).toFixed(2)+".")+" No reservation is confirmed.";
+          newButton.hidden=false;newButton.style.display="";submitButton.hidden=true;submitButton.style.display="none";reservationReview.hidden=true;reservationReview.style.display="none";
+          form.querySelectorAll("input,select,textarea").forEach(e=>e.disabled=true);
+        }
+        function buildRequest(){const a=actualPlace(pickup,pickupAddress),b=actualPlace(dropoff,dropoffAddress),h={service:serviceType.value,hours:serviceType.value==="multi-day"||hoursRequested.value==="9+"?null:Number(hoursRequested.value),pickupKey:pickup.value,dropoffKey:dropoff.value,pickupAddress:pickupAddress.value.trim(),dropoffAddress:dropoffAddress.value.trim(),luggage:Number(luggagePieces.value||0),stopDetails:extraStop.checked?stopDetails.value.trim():"",roundTrip:roundTrip.checked};
+          const first={date:bookingDate.value,time:bookingTime.value,pickup:a,destination:b};if(flightNumber.value.trim()){if(pickup.value===AIRPORT_VALUE)first.flight=flightNumber.value.trim().toUpperCase();else if(dropoff.value===AIRPORT_VALUE)h.departureFlight=flightNumber.value.trim().toUpperCase();}
+          const legs=[first];if(roundTrip.checked){const second={date:returnDate.value,time:returnTime.value,pickup:b,destination:a};if(returnFlight.value.trim())second.flight=returnFlight.value.trim().toUpperCase();legs.push(second);}
+          return {requestId:crypto.randomUUID(),passenger:fullName.value.trim(),email:email.value.trim(),phone:phone.value.trim(),partySize:partyCount(),legs,notes:specialRequests.value.trim(),verifiedDetails:true,homepage:h};
+        }
+        async function digestOf(payload){const {requestId,...facts}=payload;return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(facts))))).map(x=>x.toString(16).padStart(2,"0")).join("");}
+        function publicConfig(){const c=PUBLIC_CONFIG();if(!c||typeof c.apiOrigin!=="string"||!/^https:\/\/[^/]+$/.test(c.apiOrigin)||typeof c.siteKey!=="string"||!c.siteKey.trim())throw Error("Online booking is temporarily unavailable. Please call SET at 340-642-8686.");return c;}
+        async function requestApi(operation,request,verificationToken){const c=publicConfig(),r=await fetch(c.apiOrigin+"/v1/public/"+operation,{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(15000),headers:{"Content-Type":"application/json"},body:JSON.stringify({request,...(verificationToken?{verificationToken}:{})})});let v;try{v=await r.json()}catch{throw Error("Request status unavailable. Retry the same details, or contact SET.")}if(!r.ok)throw Error(v.message||v.error||"Request unavailable.");return v;}
+        let challengeScript;
+        function loadVerification(){if(window.turnstile)return Promise.resolve();if(challengeScript)return challengeScript;challengeScript=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.async=true;const fail=()=>{clearTimeout(timer);challengeScript=null;s.remove();rej(Error("Verification unavailable. Retry the same details."))};const timer=setTimeout(fail,15000);s.onload=()=>{clearTimeout(timer);res()};s.onerror=fail;document.head.append(s)});return challengeScript;}
+        async function getVerification(requestId){const c=publicConfig();await loadVerification();if(!window.turnstile)throw Error("Verification unavailable. Retry the same details.");return new Promise((resolve,reject)=>{const root=document.getElementById("public-verification");let widget,timer,done=false;const finish=(e,t)=>{if(done)return;done=true;clearTimeout(timer);if(widget!==undefined)window.turnstile.remove(widget);e?reject(e):resolve(t)};try{widget=window.turnstile.render(root,{sitekey:c.siteKey,action:"set_booking",cData:requestId,execution:"execute",appearance:"interaction-only",callback:t=>finish(null,t),"error-callback":()=>finish(Error("Verification failed. Retry the same request.")),"expired-callback":()=>finish(Error("Verification expired. Retry the same request."))});timer=setTimeout(()=>finish(Error("Verification timed out. Retry the same request.")),90000);window.turnstile.execute(widget)}catch(e){finish(Error("Verification unavailable. Retry the same request."))}})}
+        async function sendReviewed(payload){const digest=await digestOf(payload);if(!reviewedRequest||reviewedRequest.digest!==digest)throw Error("Review the updated trip details before sending.");
+          return requestLock(async()=>{
+            const prior=readRetry();
+            if(prior&&(!/^[0-9a-f-]{36}$/.test(prior.id)||!/^[0-9a-f]{64}$/.test(prior.digest)||!["pending","received"].includes(prior.state)))throw Error("Prior request status needs review.");
+            if(prior?.state==="received"){
+              if(!/^WEB-[A-F0-9]{16}$/.test(prior.reference??""))throw Error("Prior request status needs review.");
+              if(prior.digest!==digest){showReceived({reference:prior.reference},true);statusPanel.textContent+=" These new details were not sent. Select Start another request to submit a separate trip.";return;}
+              showReceived({reference:prior.reference},true);return;
             }
-          }
-
-          return { adminEmailSent: true, customerEmailSent: false };
+            if(prior?.digest===digest)payload.requestId=prior.id;else if(prior?.state==="pending")throw Error("Your prior request may already have arrived. Retry the same details or contact SET before submitting changes.");
+            const key=payload.requestId;const verificationToken=await getVerification(key);
+            setRetry({id:key,digest,state:"pending"});const reply=await requestApi("requests",payload,verificationToken);
+            const r=reply.output?.request;if(r?.acceptance!=="requested"||!/^WEB-[A-F0-9]{16}$/.test(r.reference??""))throw Error("Request acceptance could not be verified. Retry the same details.");
+            try{setRetry({id:key,digest,state:"received",reference:r.reference})}catch{}
+            showReceived(r);
+          });
         }
 
+
+        newButton.addEventListener("click",async()=>{try{await requestLock(async()=>{const p=readRetry();if(p?.state!=="received"||p.reference!==activeReference)throw Error("Another request is active. Refresh to check its status.");localStorage.removeItem(retryKey);received=false;activeReference=null;form.querySelectorAll("input,select,textarea").forEach(e=>e.disabled=false);form.reset();roundTrip.dispatchEvent(new Event("change"));newButton.hidden=true;newButton.style.display="none";submitButton.hidden=false;submitButton.style.display="";statusPanel.textContent="";clearReview();refreshForm();})}catch(e){statusPanel.textContent=e.message}});
         function clearReview() {
-          reviewedRequest = null;
+          reviewGeneration++;reviewedRequest = null;
           reservationReview.hidden = true;
           reservationReview.style.display = "none";
           if (!submitting) submitButton.textContent = "Review Reservation Request";
         }
         function showReview(params) {
-          reviewedRequest = JSON.stringify(params);
+          // The exact canonical payload digest is recorded after server validation.
           const rows = [
             ["Service", getSelectText(serviceType)], ["Date / time",params.date+" at "+params.time],
             ["Pickup",params.pickup],["Drop-off",params.dropoff],["Passengers",params.passengers],
@@ -1897,6 +1921,7 @@
           if (params.flight_number!=="Not provided.") rows.push(["Flight",params.flight_number]);
           rows.push(["Luggage",params.luggage_pieces],["Ride details",params.details]);
           if(extraStop.checked) rows.push(["Extra stop",params.stop_details]);
+          if(returnFlight.value)rows.push(["Return arriving flight",returnFlight.value]);
           rows.push(["Pricing",params.pricing]);
           reviewList.replaceChildren();
           for (const [label,value] of rows) {
@@ -1908,12 +1933,12 @@
           submitButton.textContent="Send Reservation Request";getRequiredElement("review-heading").focus();
         }
         getRequiredElement("edit-reservation").addEventListener("click",function(){clearReview();fullName.focus();});
-        form.addEventListener("input",function(){if(reviewedRequest!==null) clearReview();});
-        form.addEventListener("change",function(){if(reviewedRequest!==null) clearReview();});
+        form.addEventListener("input",function(){if(reviewedRequest!==null)clearReview();else reviewGeneration++;});
+        form.addEventListener("change",function(){if(reviewedRequest!==null)clearReview();else reviewGeneration++;});
 
         function setSubmittingState(isSubmitting) {
           submitting=isSubmitting;
-          submitButton.disabled = isSubmitting || !validOverflow();
+          submitButton.disabled = received || isSubmitting || !validOverflow();
           submitButton.textContent = isSubmitting ? "Sending..." : reviewedRequest!==null ? "Send Reservation Request" : "Review Reservation Request";
         }
 
@@ -1989,7 +2014,7 @@
 
           const selectedDate = new Date(bookingDate.value + "T" + bookingTime.value + ":00-04:00");
           const nowCheck = new Date();
-          const sameRoute = Boolean(serviceType.value !== "private-charter" && pickup.value && dropoff.value && pickup.value === dropoff.value);
+          const sameRoute = Boolean(serviceType.value === "transfer" && pickup.value && dropoff.value && pickup.value === dropoff.value);
 
           if (!Number.isFinite(selectedDate.getTime()) || selectedDate <= nowCheck) {
             alert("Please select a future time.");
@@ -2012,34 +2037,30 @@
           if (!validOverflow()) { overflowCount.reportValidity(); return; }
 
           if (submitting) return;
-          const candidate=buildTemplateParams();
-          if (reviewedRequest!==JSON.stringify(candidate)) { showReview(candidate);return; }
+          if(received)return;
+          if(bookingDate.value<=getLocalDateInputValue(new Date())){statusPanel.textContent="Same-day requests are call-first. Call SET at 340-642-8686.";return;}
+          const payload=buildRequest(),generation=reviewGeneration;
           setSubmittingState(true);
-
-          try {
-            const sendResult = await submitBookingRequest();
-
-            if (!sendResult.customerEmailSent) {
-              console.warn("Customer confirmation email was not sent. Admin request was submitted successfully.");
-            }
-
-            alert("Request received. SET will contact you to confirm availability, pricing and reservation details.");
-            form.reset();
-            clearReview();
-            returnTripSection.style.display = "none";
-            extraStopSection.style.display = "none";
-            stopDetails.required = false;
-            returnDate.required = false;
-            returnTime.required = false;
-            refreshForm();
-          } catch (error) {
-            console.error("Submission error:", error);
-            alert("Request could not be submitted through the website. Please contact us directly at (340) 642-8686 or setlimovi@gmail.com.");
-          } finally {
-            setSubmittingState(false);
-          }
+          try{
+            const digest=await digestOf(payload);
+            if(!reviewedRequest||reviewedRequest.digest!==digest){
+              const q=await requestApi("estimate",payload);
+              if(generation!==reviewGeneration)return;
+              const expected=currentPricing();
+              if(expected.kind==="estimate"&&q.estimate?.totalCents!==expected.total*100)throw Error("Rate verification failed. Please call SET; no request was sent.");
+              if(expected.kind!=="estimate"&&q.estimate!==null)throw Error("Rate requires SET review. Please call SET; no request was sent.");
+              const params=buildTemplateParams();
+              params.pickup=payload.legs[0].pickup;params.dropoff=payload.legs[0].destination;
+              if(payload.legs.length===2){params.return_pickup=payload.legs[1].pickup;params.return_dropoff=payload.legs[1].destination;}
+              if(q.estimate)params.pricing="Estimated request total: $"+(q.estimate.totalCents/100).toFixed(2)+". "+PAYMENT_TERMS;
+              else params.pricing=getPricingText()+" Final quote requires SET review.";
+              reviewedRequest={digest};showReview(params);statusPanel.textContent="";
+            }else await sendReviewed(payload);
+          }catch(error){statusPanel.textContent=error.message||"Request status unavailable. Retry the same details or call SET."; }
+          finally{setSubmittingState(false);}
         });
 
+        try{const prior=readRetry();if(prior?.state==="received"&&/^WEB-[A-F0-9]{16}$/.test(prior.reference))showReceived({reference:prior.reference},true);}catch{}
         setTodayMinimums();
         populateTimeSelect(bookingTime);
         populateTimeSelect(returnTime);
@@ -2050,3 +2071,4 @@
   </script>
 </body>
 </html>
+

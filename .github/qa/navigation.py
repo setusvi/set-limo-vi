@@ -21,6 +21,10 @@ with sync_playwright() as p:
   page.context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') and r.request.method=='GET' else r.abort())
   for name in ['index.html','booking.html','terms.html','privacy.html','flyer.html']:
    resp=page.goto(base+'/'+name);ck(resp.status==200,f'{width} {name} reachable')
+   if name=='booking.html':
+    page.wait_for_url('**/index.html#book')
+    page.wait_for_load_state()
+    ck(page.locator('form#booking-form').count()==1,f'{width} QR routes to canonical form')
    ck(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'{width} {name} fits screen')
    if name=='index.html':
     for section in ('services','gallery','book','home'):

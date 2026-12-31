@@ -34,11 +34,15 @@ def breview(page,desc):
  ck('$' not in x and ('Quote' in x or 'quote' in x or 'Select' in x or 'vehicle' in x),desc+': '+x)
 with sync_playwright() as p:
  b=launch(p)
- for width in [320,390,800,1280]:
+ for dims,entry in [(width,entry) for width in [320,390,800,1280] for entry in ('index.html','booking.html')]:
+  width=dims
   page=b.new_page(viewport={'width':width,'height':850})
   page.context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') and r.request.method=='GET' else r.abort())
   errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-  page.goto(base+'/index.html')
+  page.goto(base+'/'+entry)
+  if entry=='booking.html':
+   page.wait_for_url('**/index.html#book')
+   ck(page.locator('form#booking-form').count()==1,f'{width} QR routes to canonical form')
   ck(page.locator('.hero-brand').inner_text().strip().upper()=='SUPERB',f'{width} original wordmark')
   ck(page.locator('.hero-descriptor').inner_text().strip().upper()=='EXECUTIVE TRANSPORTATION',f'{width} original subtitle')
   ck(page.locator('.hero-divider > span').count()==2 and page.locator('.hero-divider > i').count()==1,f'{width} original diamond with two lines')
@@ -46,7 +50,7 @@ with sync_playwright() as p:
   ck(brand['y']+brand['height']<=descriptor['y'] and descriptor['y']+descriptor['height']<=divider['y'],f'{width} stacked geometry')
   ck(page.locator('.hero-title').evaluate('(e)=>e.scrollWidth<=e.clientWidth'),f'{width} no heading overflow')
   ck(page.locator('.hero-divider i').evaluate('(e)=>getComputedStyle(e).transform')!='none',f'{width} diamond rotation')
-  page.locator('#home').screenshot(path=str(reports/f'header-{width}.png'))
+  page.locator('#home').screenshot(path=str(reports/f'header-{width}-{entry}.png'))
   expected=[['transfer','Airport & Private Transfers','Point-to-Point Transfer'],['private-charter','Private Chauffeur (Hourly / Daily)','Private Charter / Chauffeur'],['event','Weddings & Special Events','Event Service'],['multi-day','Multi-Day / On-Call Service','Multi-Day / On-Call Transportation']]
   actual=page.locator('#service-type option').evaluate_all('(options) => options.filter(o=>o.value).map(o=>[o.value,o.textContent,o.dataset.bookingLabel])')
   ck(actual==expected,f'{width} customer labels and preserved booking identifiers')
@@ -118,33 +122,7 @@ with sync_playwright() as p:
   check_box(page,'#round-trip',True);hp(page,360,f'{width} nonairport roundtrip unchanged');ck(not page.locator('#round-trip-discount-row').is_visible(),f'{width} no discount nonairport')
   check_box(page,'#round-trip',False)
   choose(page,'#number-of-passengers','5');hreview(page,f'{width} nonairport five unresolved')
-  ck(not errors,'homepage runtime '+str(errors))
-  page.goto(base+'/booking.html')
-  errors.clear()
-  for loc in ['#pickup','#dropoff','#returnPickup','#returnDropoff']:
-   ck(home_locations==page.locator(loc+' option').evaluate_all('(els)=>els.filter(e=>e.value).map(e=>e.textContent)'),f'{width} identical destination list {loc}')
-  ck('Airport & Private Transfers' in page.locator('#introPanel').inner_text() and page.locator('#introPanel a').get_attribute('href')=='index.html#book',f'{width} alternate clearly transfer-only with other services link')
-  ck(page.locator('#reviewBtn').inner_text()=='Review Reservation Request' and page.locator('#submitBtn').text_content()=='Send Reservation Request',f'{width} alternate request buttons consistent')
-  ck(page.locator('#passenger-capacity-help').count()==0,f'{width} alternate no loose passenger text')
-  ck(page.locator('#passengers').input_value()=='' and page.locator('#passengers option').first.inner_text()=='' and page.locator('#passengers option').first.get_attribute('hidden') is not None,f'{width} alternate empty passenger selector')
-  ck(not page.locator('#passengers').evaluate('(e)=>e.validity.valid'),f'{width} alternate selection remains required')
-  ck(page.locator('#passengers option').evaluate_all('(o)=>o.map(e=>e.value)')==['','1','2','3','4','5','6','7'],f'{width} alternate numeric choices')
-  ck(page.locator('#passengers option[value="7"]').inner_text()=='7+ (additional vehicle required)',f'{width} alternate overflow label')
-  choose(page,'#pickup','Cyril E. King Airport');choose(page,'#dropoff','Red Hook Ferry Terminal');choose(page,'#roundtrip','no')
-  for i in range(1,7):
-   choose(page,'#passengers',str(i));bp(page,[175,175,200,200,225,225][i-1],f'{width} alternate airport {i}')
-  choose(page,'#roundtrip','yes');choose(page,'#returnPickup','Red Hook Ferry Terminal');choose(page,'#returnDropoff','Cyril E. King Airport')
-  for i in range(1,7):
-   choose(page,'#passengers',str(i));bp(page,[325,325,375,375,425,425][i-1],f'{width} alternate round trip {i}');ck('$25 round-trip savings' in page.locator('#pricingText').inner_text(),f'{width} alternate savings {i}')
-  choose(page,'#returnDropoff','The Ritz-Carlton, St. Thomas');breview(page,f'{width} alternate mixed route quote only')
-  choose(page,'#returnDropoff','Cyril E. King Airport')
-  choose(page,'#passengers','7');breview(page,f'{width} alternate group');ck(page.locator('#passenger-warning').is_visible() and page.locator('#overflow-count').is_visible(),f'{width} alternate overflow warning');page.locator('#overflow-count').fill('8');ck('Additional vehicle' in page.locator('#pricingText').inner_text() and '$' not in page.locator('#pricingText').inner_text() and 'Call SET' not in page.locator('#passenger-warning').inner_text(),f'{width} alternate exact online quote')
-  choose(page,'#passengers','6');choose(page,'#roundtrip','no');bp(page,225,f'{width} alternate back to six')
-  choose(page,'#dropoff','St. John-Connected Trip');breview(page,f'{width} alternate St John')
-  choose(page,'#dropoff','Other / Custom Location');breview(page,f'{width} alternate custom')
-  choose(page,'#pickup','Red Hook Ferry Terminal');choose(page,'#dropoff','The Ritz-Carlton, St. Thomas');choose(page,'#passengers','4');bp(page,180,f'{width} alternate known nonairport')
-  choose(page,'#passengers','5');breview(page,f'{width} alternate unconfirmed nonairport')
-  ck(not errors,'alternate runtime '+str(errors))
+  ck(not errors,entry+' runtime '+str(errors))
   page.goto(base+'/terms.html')
   ck('$600' not in page.locator('body').inner_text() and '$120' not in page.locator('body').inner_text(),f'{width} stale charter prices absent')
   ck('agreed in the individual quote before the reservation is confirmed' in page.locator('body').inner_text(),f'{width} current quote policy visible')

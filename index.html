@@ -1009,7 +1009,7 @@
     <a href="#home">Home</a>
     <a href="#services">Services</a>
     <a href="#gallery">Gallery</a>
-    <a href="#book">Book</a>
+    <a href="#book">Reserve Now</a>
   </nav>
 
   <section id="home" class="hero reveal">
@@ -1037,19 +1037,19 @@
     <div class="card-grid">
       <div class="card">
         <h3>Airport &amp; Private Transfers</h3>
-        <p>Private airport, resort, villa, ferry and terminal transfers. St. John arrangements are confirmed directly.</p>
+        <p>Private, direct transportation between airports, ferry terminals, resorts, villas and other destinations. St. John by arrangement.</p>
       </div>
       <div class="card">
-        <h3>Private Chauffeur (Hourly)</h3>
-        <p>Reserved transportation for extended service, multiple stops, waiting, and flexible itineraries.</p>
+        <h3>Private Chauffeur (Hourly / Daily)</h3>
+        <p>Your chauffeur, on your schedule. Reserve the van for flexible stops and waiting. Hourly: 3–4 hours. Daily: 5–8 hours. Extended service by quote.</p>
       </div>
       <div class="card">
         <h3>Weddings &amp; Special Events</h3>
-        <p>Private transportation for weddings, funerals, memorial services, and other occasions requiring dedicated transportation.</p>
+        <p>Dependable, discreet transportation for weddings, celebrations, memorials and corporate events. Coordinated around your schedule.</p>
       </div>
       <div class="card">
         <h3>Multi-Day / On-Call Service</h3>
-        <p>Private transportation over multiple days or on-call arrangements, with a quote based on your schedule and itinerary.</p>
+        <p>Private transportation across your stay, coordinated around your daily itinerary. Request a custom quote for multi-day or on-call service.</p>
       </div>
     </div>
   </section>
@@ -1082,7 +1082,7 @@
   </section>
 
   <section id="book" class="reveal">
-    <h2>Reservation</h2>
+    <h2>Reservation Request</h2>
 
     <div class="booking-form-container">
       <form id="booking-form" class="booking-grid" novalidate>
@@ -1107,7 +1107,7 @@
               <select id="service-type" name="service-type" required>
                 <option value="" disabled selected hidden></option>
                 <option value="transfer" data-booking-label="Point-to-Point Transfer">Airport &amp; Private Transfers</option>
-                <option value="private-charter" data-booking-label="Private Charter / Chauffeur">Private Chauffeur (Hourly)</option>
+                <option value="private-charter" data-booking-label="Private Charter / Chauffeur">Private Chauffeur (Hourly / Daily)</option>
                 <option value="event" data-booking-label="Event Service">Weddings &amp; Special Events</option>
                 <option value="multi-day" data-booking-label="Multi-Day / On-Call Transportation">Multi-Day / On-Call Service</option>
               </select>
@@ -1129,30 +1129,36 @@
           <select id="pickup" name="pickup" required>
             <option value="" disabled selected hidden></option>
             <optgroup label="Transportation Hubs">
-              <option value="cyril-e-king-airport">Cyril E. King Airport</option>
-              <option value="crown-bay-cruise-port">Crown Bay Cruise Port</option>
-              <option value="downtown-charlotte-amalie">Downtown Charlotte Amalie / Edward W. Blyden IV Marine Terminal</option>
-              <option value="havensight-cruise-port">Havensight Cruise Port</option>
-              <option value="red-hook">Red Hook / Urman Victor Fredericks Marine Terminal</option>
+            <option value="cyril-e-king-airport">Cyril E. King Airport</option>
+            <option value="crown-bay-cruise-port">Crown Bay Cruise Port</option>
+            <option value="downtown-charlotte-amalie">Downtown Charlotte Amalie / Edward W. Blyden IV Marine Terminal</option>
+            <option value="havensight-cruise-port">Havensight Cruise Port</option>
+            <option value="red-hook">Red Hook / Urman Victor Fredericks Marine Terminal</option>
             </optgroup>
-            <optgroup label="St. Thomas Resorts">
-              <option value="hampton-by-hilton-st-thomas">Hampton by Hilton St. Thomas</option>
-              <option value="ritz-carlton-st-thomas">The Ritz-Carlton, St. Thomas</option>
-              <option value="westin-frenchmans-reef">The Westin Beach Resort &amp; Spa at Frenchman's Reef</option>
-              <option value="buoy-haus-frenchmans-reef">Morningstar Buoy Haus Beach Resort at Frenchman's Reef</option>
-              <option value="marriotts-frenchmans-cove">Marriott's Frenchman's Cove</option>
-              <option value="secret-harbour-beach-resort">Secret Harbour Beach Resort</option>
-              <option value="bolongo-bay-beach-resort">Bolongo Bay Beach Resort</option>
-              <option value="margaritaville-vacation-club-st-thomas">Margaritaville Vacation Club St. Thomas</option>
-              <option value="sapphire-beach-resort">Sapphire Beach Resort</option>
-              <option value="emerald-beach-resort">Emerald Beach Resort</option>
-              <option value="point-pleasant-resort">Point Pleasant Resort</option>
+            <optgroup label="St. Thomas Hotels &amp; Resorts">
+            <option value="bluebeards-castle">Bluebeard&#x27;s Castle</option>
+            <option value="bolongo-bay-beach-resort">Bolongo Bay Beach Resort</option>
+            <option value="bunker-hill-hotel">Bunker Hill Hotel</option>
+            <option value="buoy-haus-frenchmans-reef">Morningstar Buoy Haus Beach Resort at Frenchman&#x27;s Reef</option>
+            <option value="emerald-beach-resort">Emerald Beach Resort</option>
+            <option value="hampton-by-hilton-st-thomas">Hampton by Hilton St. Thomas</option>
+            <option value="lindbergh-bay-hotel-villas">Lindbergh Bay Hotel and Villas</option>
+            <option value="mafolie-hotel-restaurant">Mafolie Hotel &amp; Restaurant</option>
+            <option value="margaritaville-vacation-club-st-thomas">Margaritaville Vacation Club St. Thomas</option>
+            <option value="marriotts-frenchmans-cove">Marriott&#x27;s Frenchman&#x27;s Cove</option>
+            <option value="pink-palm-hotel">The Pink Palm Hotel</option>
+            <option value="point-pleasant-resort">Point Pleasant Resort</option>
+            <option value="ritz-carlton-st-thomas">The Ritz-Carlton, St. Thomas</option>
+            <option value="sapphire-beach-resort">Sapphire Beach Resort</option>
+            <option value="secret-harbour-beach-resort">Secret Harbour Beach Resort</option>
+            <option value="westin-frenchmans-reef">The Westin Beach Resort &amp; Spa at Frenchman&#x27;s Reef</option>
+            <option value="windward-passage-hotel">Windward Passage Hotel</option>
             </optgroup>
             <optgroup label="Other Locations">
-              <option value="hotel-resort-not-listed">St. Thomas Hotel / Resort Not Listed</option>
-              <option value="villa-private-residence">Villa / Private Residence</option>
-              <option value="st-john">St. John, VI - Special Coordination Required</option>
-              <option value="other">Other / Custom Address</option>
+            <option value="hotel-resort-not-listed">St. Thomas Hotel / Resort Not Listed</option>
+            <option value="villa-private-residence">Villa / Private Residence</option>
+            <option value="st-john">St. John, VI - Special Coordination Required</option>
+            <option value="other">Other / Custom Address</option>
             </optgroup>
           </select>
         </div>
@@ -1162,30 +1168,36 @@
           <select id="dropoff" name="dropoff" required>
             <option value="" disabled selected hidden></option>
             <optgroup label="Transportation Hubs">
-              <option value="cyril-e-king-airport">Cyril E. King Airport</option>
-              <option value="crown-bay-cruise-port">Crown Bay Cruise Port</option>
-              <option value="downtown-charlotte-amalie">Downtown Charlotte Amalie / Edward W. Blyden IV Marine Terminal</option>
-              <option value="havensight-cruise-port">Havensight Cruise Port</option>
-              <option value="red-hook">Red Hook / Urman Victor Fredericks Marine Terminal</option>
+            <option value="cyril-e-king-airport">Cyril E. King Airport</option>
+            <option value="crown-bay-cruise-port">Crown Bay Cruise Port</option>
+            <option value="downtown-charlotte-amalie">Downtown Charlotte Amalie / Edward W. Blyden IV Marine Terminal</option>
+            <option value="havensight-cruise-port">Havensight Cruise Port</option>
+            <option value="red-hook">Red Hook / Urman Victor Fredericks Marine Terminal</option>
             </optgroup>
-            <optgroup label="St. Thomas Resorts">
-              <option value="hampton-by-hilton-st-thomas">Hampton by Hilton St. Thomas</option>
-              <option value="ritz-carlton-st-thomas">The Ritz-Carlton, St. Thomas</option>
-              <option value="westin-frenchmans-reef">The Westin Beach Resort &amp; Spa at Frenchman's Reef</option>
-              <option value="buoy-haus-frenchmans-reef">Morningstar Buoy Haus Beach Resort at Frenchman's Reef</option>
-              <option value="marriotts-frenchmans-cove">Marriott's Frenchman's Cove</option>
-              <option value="secret-harbour-beach-resort">Secret Harbour Beach Resort</option>
-              <option value="bolongo-bay-beach-resort">Bolongo Bay Beach Resort</option>
-              <option value="margaritaville-vacation-club-st-thomas">Margaritaville Vacation Club St. Thomas</option>
-              <option value="sapphire-beach-resort">Sapphire Beach Resort</option>
-              <option value="emerald-beach-resort">Emerald Beach Resort</option>
-              <option value="point-pleasant-resort">Point Pleasant Resort</option>
+            <optgroup label="St. Thomas Hotels &amp; Resorts">
+            <option value="bluebeards-castle">Bluebeard&#x27;s Castle</option>
+            <option value="bolongo-bay-beach-resort">Bolongo Bay Beach Resort</option>
+            <option value="bunker-hill-hotel">Bunker Hill Hotel</option>
+            <option value="buoy-haus-frenchmans-reef">Morningstar Buoy Haus Beach Resort at Frenchman&#x27;s Reef</option>
+            <option value="emerald-beach-resort">Emerald Beach Resort</option>
+            <option value="hampton-by-hilton-st-thomas">Hampton by Hilton St. Thomas</option>
+            <option value="lindbergh-bay-hotel-villas">Lindbergh Bay Hotel and Villas</option>
+            <option value="mafolie-hotel-restaurant">Mafolie Hotel &amp; Restaurant</option>
+            <option value="margaritaville-vacation-club-st-thomas">Margaritaville Vacation Club St. Thomas</option>
+            <option value="marriotts-frenchmans-cove">Marriott&#x27;s Frenchman&#x27;s Cove</option>
+            <option value="pink-palm-hotel">The Pink Palm Hotel</option>
+            <option value="point-pleasant-resort">Point Pleasant Resort</option>
+            <option value="ritz-carlton-st-thomas">The Ritz-Carlton, St. Thomas</option>
+            <option value="sapphire-beach-resort">Sapphire Beach Resort</option>
+            <option value="secret-harbour-beach-resort">Secret Harbour Beach Resort</option>
+            <option value="westin-frenchmans-reef">The Westin Beach Resort &amp; Spa at Frenchman&#x27;s Reef</option>
+            <option value="windward-passage-hotel">Windward Passage Hotel</option>
             </optgroup>
             <optgroup label="Other Locations">
-              <option value="hotel-resort-not-listed">St. Thomas Hotel / Resort Not Listed</option>
-              <option value="villa-private-residence">Villa / Private Residence</option>
-              <option value="st-john">St. John, VI - Special Coordination Required</option>
-              <option value="other">Other / Custom Address</option>
+            <option value="hotel-resort-not-listed">St. Thomas Hotel / Resort Not Listed</option>
+            <option value="villa-private-residence">Villa / Private Residence</option>
+            <option value="st-john">St. John, VI - Special Coordination Required</option>
+            <option value="other">Other / Custom Address</option>
             </optgroup>
           </select>
         </div>
@@ -1261,7 +1273,7 @@
         <div class="form-row field-card">
           <label for="number-of-passengers">Passengers</label>
           <select id="number-of-passengers" name="number-of-passengers" required aria-describedby="passenger-warning">
-            <option value="">Select</option>
+            <option value="" disabled selected hidden></option>
             <option value="1">1</option>
             <option value="2">2</option>
             <option value="3">3</option>
@@ -1305,14 +1317,20 @@
             <span>Estimated total</span>
             <span>$<span id="total-price"></span></span>
           </div>
-          <div id="review-estimate-message" class="estimate-note">Chauffeur, event, hourly, and daily service requests are reviewed based on requested time and itinerary.</div>
+          <div id="review-estimate-message" class="estimate-note">Chauffeur packages are subject to availability and itinerary confirmation; events and extended service are individually quoted.</div>
           <div class="estimate-confirmation">Final terms are confirmed before service.</div>
           <div id="st-john-estimate-note" class="estimate-note">St. John-connected trips require a coordinated quote.</div>
           <div id="extra-stop-estimate-note" class="estimate-note">Extra stop requested. Extra stops may affect the final rate.</div>
         </div>
 
         <div class="form-row full">
-          <button type="submit" id="submit-button">Submit</button>
+          <section id="reservation-review" hidden style="display:none; text-align:left; margin-bottom:18px;" aria-labelledby="review-heading">
+            <h3 id="review-heading" tabindex="-1">Review Your Reservation Request</h3>
+            <p>Review your details before sending. This is a request, not a confirmed reservation.</p>
+            <dl id="reservation-review-list" style="overflow-wrap:anywhere;"></dl>
+            <button type="button" id="edit-reservation">Edit Request</button>
+          </section>
+          <button type="submit" id="submit-button">Review Reservation Request</button>
         </div>
       </form>
     </div>
@@ -1344,14 +1362,14 @@
     </div>
   </footer>
 
-  <script src="pricing-policy.js?v=SET-2027-AIRPORT-OWNER-R2"></script>
+  <script src="pricing-policy.js?v=SET-2027-CHAUFFEUR-R3"></script>
   <script>
     (function () {
       "use strict";
 
       const MAX_PASSENGERS = 6;
-      const CHARTER_INCLUDED_HOURS = 5;
-      const KNOWN_ST_THOMAS = new Set(["cyril-e-king-airport","crown-bay-cruise-port","downtown-charlotte-amalie","havensight-cruise-port","red-hook","hampton-by-hilton-st-thomas","ritz-carlton-st-thomas","westin-frenchmans-reef","buoy-haus-frenchmans-reef","marriotts-frenchmans-cove","secret-harbour-beach-resort","bolongo-bay-beach-resort","margaritaville-vacation-club-st-thomas","sapphire-beach-resort","emerald-beach-resort","point-pleasant-resort"]);
+      const CHARTER_INCLUDED_HOURS = 3;
+      const KNOWN_ST_THOMAS = new Set(["cyril-e-king-airport","crown-bay-cruise-port","downtown-charlotte-amalie","havensight-cruise-port","red-hook","bluebeards-castle","bolongo-bay-beach-resort","bunker-hill-hotel","buoy-haus-frenchmans-reef","emerald-beach-resort","hampton-by-hilton-st-thomas","lindbergh-bay-hotel-villas","mafolie-hotel-restaurant","margaritaville-vacation-club-st-thomas","marriotts-frenchmans-cove","pink-palm-hotel","point-pleasant-resort","ritz-carlton-st-thomas","sapphire-beach-resort","secret-harbour-beach-resort","westin-frenchmans-reef","windward-passage-hotel"]);
       const AIRPORT_VALUE = "cyril-e-king-airport";
       const ST_JOHN_VALUE = "st-john";
       const CUSTOM_LOCATION_VALUES = ["hotel-resort-not-listed", "villa-private-residence", "other"];
@@ -1469,6 +1487,10 @@
         const stopDetails = getRequiredElement("stop-details");
         const returnTime = getRequiredElement("return-time");
         const submitButton = getRequiredElement("submit-button");
+        const reservationReview = getRequiredElement("reservation-review");
+        const reviewList = getRequiredElement("reservation-review-list");
+        let reviewedRequest = null;
+        let submitting = false;
         const numPassengers = getRequiredElement("number-of-passengers");
         const passengerWarning = getRequiredElement("passenger-warning");
         const breakdownExtra = getRequiredElement("breakdown-extra-passengers");
@@ -1552,8 +1574,17 @@
           hoursRequested.required = true;
 
           if (serviceType.value === "private-charter") {
-            const selectedHours = Math.min(Math.max(Number.parseInt(hoursRequested.value, 10) || CHARTER_INCLUDED_HOURS, CHARTER_INCLUDED_HOURS), 12);
-            setHoursOptions(CHARTER_INCLUDED_HOURS, 12, selectedHours, false);
+            const previous = hoursRequested.value;
+            const selectedHours = Math.min(Math.max(Number.parseInt(previous, 10) || CHARTER_INCLUDED_HOURS, CHARTER_INCLUDED_HOURS), 8);
+            setHoursOptions(CHARTER_INCLUDED_HOURS, 8, selectedHours, false);
+            for (const option of hoursRequested.options) {
+              if (option.value) option.textContent += Number(option.value) <= 4 ? " - Hourly" : " - Daily";
+            }
+            const extended = document.createElement("option");
+            extended.value = "9+";
+            extended.textContent = "9+ hours - Custom quote";
+            hoursRequested.appendChild(extended);
+            if (previous === "9+") hoursRequested.value = "9+";
             return;
           }
 
@@ -1574,7 +1605,7 @@
         function updateNotices() {
           const passengerCount = Number.parseInt(numPassengers.value, 10) || 1;
           const stJohnTrip = isStJohnRoute(pickup.value, dropoff.value);
-          const sameRoute = Boolean(pickup.value && dropoff.value && pickup.value === dropoff.value);
+          const sameRoute = Boolean(serviceType.value !== "private-charter" && pickup.value && dropoff.value && pickup.value === dropoff.value);
           const customLocation = requiresAdditionalInstructions(pickup.value, dropoff.value);
 
           if (passengerCount > MAX_PASSENGERS) {
@@ -1595,9 +1626,10 @@
 
           const hasServiceAgreement = ["private-charter", "event", "multi-day"].includes(serviceType.value);
           serviceAgreementNote.hidden = !hasServiceAgreement;
-          specialRequests.required = customLocation;
-          specialRequests.placeholder = customLocation ? "Enter the hotel, villa, residence, or custom address." : (serviceType.value === "multi-day" ? "Add your service dates, start and end times each day, and any planned stops." : "");
-          specialRequests.setCustomValidity(customLocation && !specialRequests.value.trim() ? "Enter the hotel, villa, residence, or custom address." : "");
+          const extendedChauffeur = serviceType.value === "private-charter" && hoursRequested.value === "9+";
+          specialRequests.required = customLocation || extendedChauffeur;
+          specialRequests.placeholder = extendedChauffeur ? "Enter requested total hours, planned stops, and any custom locations." : customLocation ? "Enter the hotel, villa, residence, or custom address." : (serviceType.value === "multi-day" ? "Add your service dates, start and end times each day, and any planned stops." : "");
+          specialRequests.setCustomValidity((customLocation || extendedChauffeur) && !specialRequests.value.trim() ? (extendedChauffeur ? "Enter the requested hours and itinerary." : "Enter the hotel, villa, residence, or custom address.") : "");
 
           extraStopSection.style.display = extraStop.checked ? "block" : "none";
           stopDetails.required = extraStop.checked;
@@ -1611,7 +1643,7 @@
         function currentPricing() {
           const legs=[pricingLeg(pickup.value,dropoff.value)];
           if(roundTrip.checked) legs.push(pricingLeg(dropoff.value,pickup.value));
-          return window.SET_PUBLIC_PRICING.preview({passengerCount:numPassengers.value,service:serviceType.value,extraStop:extraStop.checked,legs});
+          return window.SET_PUBLIC_PRICING.preview({passengerCount:numPassengers.value,service:serviceType.value,hours:hoursRequested.value,extraStop:extraStop.checked,legs});
         }
 
         function updatePrice() {
@@ -1809,9 +1841,42 @@
           return { adminEmailSent: true, customerEmailSent: false };
         }
 
+        function clearReview() {
+          reviewedRequest = null;
+          reservationReview.hidden = true;
+          reservationReview.style.display = "none";
+          if (!submitting) submitButton.textContent = "Review Reservation Request";
+        }
+        function showReview(params) {
+          reviewedRequest = JSON.stringify(params);
+          const rows = [
+            ["Service", getSelectText(serviceType)], ["Date / time",params.date+" at "+params.time],
+            ["Pickup",params.pickup],["Drop-off",params.dropoff],["Passengers",params.passengers],
+            ["Name",params.name],["Phone",params.phone],["Email",params.email]
+          ];
+          if (serviceType.value==="private-charter" || serviceType.value==="event") rows.push(["Reserved time",params.hours_requested]);
+          if (roundTrip.checked) rows.push(["Return",params.return_date+" at "+params.return_time+" | "+params.return_pickup+" to "+params.return_dropoff]);
+          if (params.flight_number!=="Not provided.") rows.push(["Flight",params.flight_number]);
+          rows.push(["Luggage",params.luggage_pieces],["Ride details",params.details]);
+          if(extraStop.checked) rows.push(["Extra stop",params.stop_details]);
+          rows.push(["Pricing",params.pricing]);
+          reviewList.replaceChildren();
+          for (const [label,value] of rows) {
+            const dt=document.createElement("dt");dt.textContent=label;dt.style.color="var(--bronze-light)";dt.style.fontWeight="600";
+            const dd=document.createElement("dd");dd.textContent=value||"Not provided.";dd.style.margin="0 0 12px";
+            reviewList.append(dt,dd);
+          }
+          reservationReview.hidden=false;reservationReview.style.display="block";
+          submitButton.textContent="Send Reservation Request";getRequiredElement("review-heading").focus();
+        }
+        getRequiredElement("edit-reservation").addEventListener("click",function(){clearReview();fullName.focus();});
+        form.addEventListener("input",function(){if(reviewedRequest!==null) clearReview();});
+        form.addEventListener("change",function(){if(reviewedRequest!==null) clearReview();});
+
         function setSubmittingState(isSubmitting) {
+          submitting=isSubmitting;
           submitButton.disabled = isSubmitting || Number(numPassengers.value) > MAX_PASSENGERS;
-          submitButton.textContent = isSubmitting ? "Sending..." : "Submit";
+          submitButton.textContent = isSubmitting ? "Sending..." : reviewedRequest!==null ? "Send Reservation Request" : "Review Reservation Request";
         }
 
         serviceType.addEventListener("change", function () {
@@ -1863,7 +1928,7 @@
 
           const selectedDate = new Date(bookingDate.value + "T" + bookingTime.value);
           const nowCheck = new Date();
-          const sameRoute = Boolean(pickup.value && dropoff.value && pickup.value === dropoff.value);
+          const sameRoute = Boolean(serviceType.value !== "private-charter" && pickup.value && dropoff.value && pickup.value === dropoff.value);
 
           if (selectedDate < nowCheck) {
             alert("Please select a future time.");
@@ -1888,6 +1953,9 @@
             return;
           }
 
+          if (submitting) return;
+          const candidate=buildTemplateParams();
+          if (reviewedRequest!==JSON.stringify(candidate)) { showReview(candidate);return; }
           setSubmittingState(true);
 
           try {
@@ -1897,8 +1965,9 @@
               console.warn("Customer confirmation email was not sent. Admin request was submitted successfully.");
             }
 
-            alert("Request received. We will contact you to finalize your ride.");
+            alert("Request received. SET will contact you to confirm availability, pricing and reservation details.");
             form.reset();
+            clearReview();
             returnTripSection.style.display = "none";
             extraStopSection.style.display = "none";
             stopDetails.required = false;

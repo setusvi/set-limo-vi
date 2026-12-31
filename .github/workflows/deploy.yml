@@ -41,6 +41,8 @@ jobs:
         run: python .github/qa/time_boundaries.py
       - name: Review, policy links and mocked booking
         run: python .github/qa/mock_booking.py
+      - name: Returning customer pricing cache upgrade
+        run: python .github/qa/cache_upgrade.py
       - name: Navigation, mobile layout, gallery and QR
         run: python .github/qa/navigation.py
       - name: Retain synthetic test reports

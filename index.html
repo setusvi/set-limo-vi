@@ -1038,10 +1038,10 @@
             <div class="select-wrap service-select-wrap">
               <select id="service-type" name="service-type" required>
                 <option value="" disabled selected hidden></option>
-                <option value="transfer">Point-to-Point Transfer</option>
-                <option value="private-charter">Private Charter / Chauffeur</option>
-                <option value="event">Event Service</option>
-                <option value="multi-day">Multi-Day / On-Call Transportation</option>
+                <option value="transfer" data-booking-label="Point-to-Point Transfer">Airport &amp; Private Transfers</option>
+                <option value="private-charter" data-booking-label="Private Charter / Chauffeur">Private Chauffeur (Hourly)</option>
+                <option value="event" data-booking-label="Event Service">Weddings &amp; Special Events</option>
+                <option value="multi-day" data-booking-label="Multi-Day / On-Call Transportation">Multi-Day / On-Call Service</option>
               </select>
             </div>
             <div id="hours-requested-row" class="select-wrap hours-select-wrap" style="display: none;">
@@ -1671,7 +1671,7 @@
             extra_stop: extraStop.checked ? "Yes" : "No",
             stop_details: extraStop.checked ? getFieldValue(stopDetails.value, "Not provided.") : "Not applicable.",
             luggage_pieces: getFieldValue(luggagePieces.value, "0"),
-            service_type: getSelectText(serviceType),
+            service_type: serviceType.selectedOptions[0]?.dataset.bookingLabel || getSelectText(serviceType),
             hours_requested: hoursRequested.value ? hoursRequested.value + (hoursRequested.value === "1" ? " hour" : " hours") : "",
             policy_agreed: "Not applicable.",
             payment_terms: PAYMENT_TERMS,

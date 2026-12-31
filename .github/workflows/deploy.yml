@@ -23,7 +23,7 @@ jobs:
       contents: read
     env:
       PYTHONDONTWRITEBYTECODE: '1'
-      SET_QA_OUTPUT: ${{ runner.temp }}/set-website-qa
+      SET_QA_OUTPUT: /tmp/set-website-qa
     steps:
       - name: Checkout exact website release
         uses: actions/checkout@v4
@@ -49,7 +49,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: set-website-qa
-          path: ${{ runner.temp }}/set-website-qa
+          path: /tmp/set-website-qa
           if-no-files-found: ignore
           retention-days: 7
   deploy:

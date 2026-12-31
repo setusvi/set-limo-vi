@@ -1282,6 +1282,7 @@
             <option value="6">6</option>
             <option value="7">7+ (additional vehicle required)</option>
           </select>
+          <div id="overflow-count-row" hidden><label for="overflow-count">Exact passenger count</label><input type="number" id="overflow-count" name="overflow-count" min="7" max="100" step="1" inputmode="numeric" disabled /></div>
           <div id="passenger-warning" role="status" aria-live="polite"></div>
         </div>
 
@@ -1494,6 +1495,19 @@
         let submitting = false;
         const numPassengers = getRequiredElement("number-of-passengers");
         const passengerWarning = getRequiredElement("passenger-warning");
+        const overflowCount = getRequiredElement("overflow-count");
+        const overflowCountRow = getRequiredElement("overflow-count-row");
+        function isOverflow(){return numPassengers.value==="7"}
+        function validOverflow(){const n=Number(overflowCount.value);return !isOverflow()||(Number.isInteger(n)&&n>=7&&n<=100)}
+        function partyCount(){return isOverflow()?(validOverflow()?Number(overflowCount.value):7):Number(numPassengers.value)}
+        function updateOverflow(){
+          const overflow=isOverflow();
+          overflowCountRow.hidden=!overflow;
+          overflowCount.disabled=!overflow;overflowCount.required=overflow;
+          if(!overflow)overflowCount.value="";
+          overflowCount.setCustomValidity(validOverflow()?"":"Enter the exact passenger count, from 7 to 100.");
+          numPassengers.setCustomValidity("");
+        }
         const breakdownExtra = getRequiredElement("breakdown-extra-passengers");
         const roundTripMultiplierEl = getRequiredElement("breakdown-round-trip-multiplier");
         const totalPriceEl = getRequiredElement("total-price");
@@ -1604,15 +1618,16 @@
         }
 
         function updateNotices() {
-          const passengerCount = Number.parseInt(numPassengers.value, 10) || 1;
+          const passengerCount = partyCount() || 1;
+          updateOverflow();
           const stJohnTrip = isStJohnRoute(pickup.value, dropoff.value);
           const sameRoute = Boolean(serviceType.value !== "private-charter" && pickup.value && dropoff.value && pickup.value === dropoff.value);
           const customLocation = requiresAdditionalInstructions(pickup.value, dropoff.value);
 
           if (passengerCount > MAX_PASSENGERS) {
-            passengerWarning.innerHTML = 'Additional vehicle required. <a href="tel:13406428686">Call SET at (340) 642-8686</a> with your exact passenger count for a coordinated quote.';
+            passengerWarning.textContent = "Additional vehicle required. Enter your exact passenger count to request a coordinated quote.";
             passengerWarning.classList.add("show");
-            numPassengers.setCustomValidity("Additional vehicle required. Call SET at (340) 642-8686 with your exact passenger count for a coordinated quote.");
+            numPassengers.setCustomValidity("");
           } else {
             passengerWarning.textContent = "";
             passengerWarning.classList.remove("show");
@@ -1644,7 +1659,7 @@
         function currentPricing() {
           const legs=[pricingLeg(pickup.value,dropoff.value)];
           if(roundTrip.checked) legs.push(pricingLeg(dropoff.value,pickup.value));
-          return window.SET_PUBLIC_PRICING.preview({passengerCount:numPassengers.value,service:serviceType.value,hours:hoursRequested.value,extraStop:extraStop.checked,legs});
+          return window.SET_PUBLIC_PRICING.preview({passengerCount:partyCount(),service:serviceType.value,hours:hoursRequested.value,extraStop:extraStop.checked,legs});
         }
 
         function updatePrice() {
@@ -1659,7 +1674,7 @@
           } else if (result.kind === "estimate") {
             servicePriceGuidance.textContent = "Estimated trip fare: $" + result.total + (result.roundTripDiscount ? " (includes $" + result.roundTripDiscount + " round-trip savings)" : "") + ". Final terms confirmed by SET.";
           } else if (result.kind === "pending" && serviceType.value === "transfer") {
-            servicePriceGuidance.textContent = window.SET_PUBLIC_PRICING.airportRateGuide(numPassengers.value);
+            servicePriceGuidance.textContent = window.SET_PUBLIC_PRICING.airportRateGuide(partyCount());
           } else {
             servicePriceGuidance.textContent = (result.reason || "Request for Quote.").replace("Request for Quote / Owner Review.", "Request for Quote.");
           }
@@ -1681,7 +1696,7 @@
         }
 
         function refreshForm() {
-          submitButton.disabled = Number(numPassengers.value) > MAX_PASSENGERS;
+          submitButton.disabled = submitting || !validOverflow();
           enforceHoursRule();
           toggleFlightInfo();
           updateNotices();
@@ -1806,7 +1821,7 @@
             pickup: getFieldValue(pickupText, ""),
             dropoff: getFieldValue(dropoffText, ""),
             route: getFieldValue(pickupText, "") + " → " + getFieldValue(dropoffText, ""),
-            passengers: getFieldValue(numPassengers.value, ""),
+            passengers: getFieldValue(String(partyCount()), ""),
             roundtrip: roundTripText,
             return_date: roundTrip.checked ? formatDateValue(returnDate.value) : "Not applicable.",
             return_time: roundTrip.checked ? getFieldValue(formatTimeLabel(returnTime.value), "") : "Not applicable.",
@@ -1898,7 +1913,7 @@
 
         function setSubmittingState(isSubmitting) {
           submitting=isSubmitting;
-          submitButton.disabled = isSubmitting || Number(numPassengers.value) > MAX_PASSENGERS;
+          submitButton.disabled = isSubmitting || !validOverflow();
           submitButton.textContent = isSubmitting ? "Sending..." : reviewedRequest!==null ? "Send Reservation Request" : "Review Reservation Request";
         }
 
@@ -1910,6 +1925,8 @@
         pickup.addEventListener("change", refreshForm);
         dropoff.addEventListener("change", refreshForm);
         numPassengers.addEventListener("change", refreshForm);
+        overflowCount.addEventListener("input",refreshForm);
+        overflowCount.addEventListener("change",refreshForm);
         specialRequests.addEventListener("input", refreshForm);
         extraStop.addEventListener("change", refreshForm);
         stopDetails.addEventListener("input", refreshForm);
@@ -1992,10 +2009,7 @@
             return;
           }
 
-          if ((Number.parseInt(numPassengers.value, 10) || 0) > MAX_PASSENGERS) {
-            alert("Additional vehicle required. Call SET at (340) 642-8686 with your exact passenger count for a coordinated quote.");
-            return;
-          }
+          if (!validOverflow()) { overflowCount.reportValidity(); return; }
 
           if (submitting) return;
           const candidate=buildTemplateParams();

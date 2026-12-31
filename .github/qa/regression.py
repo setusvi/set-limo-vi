@@ -78,7 +78,7 @@ with sync_playwright() as p:
   for i in range(1,7):
    rt=[325,325,375,375,425,425][i-1];choose(page,'#number-of-passengers',str(i));hp(page,rt,f'{width} airport round trip {i}');ck(f'Estimated trip fare: {chr(36)}{rt}' in guide.inner_text(),f'{width} inline roundtrip {i}')
    ck(page.locator('#round-trip-discount-row').is_visible() and '-$25' in page.locator('#round-trip-discount-row').inner_text(),f'{width} visible $25 discount {i}')
-  choose(page,'#number-of-passengers','7');hreview(page,f'{width} group 7');ck(page.locator('#passenger-warning').is_visible(),f'{width} overflow warning displayed after seven');ck('Additional vehicle' in guide.inner_text() and '$' not in guide.inner_text(),f'{width} inline seven quote');ck(page.locator('#submit-button').is_disabled(),f'{width} group submit disabled')
+  choose(page,'#number-of-passengers','7');hreview(page,f'{width} group 7');ck(page.locator('#passenger-warning').is_visible(),f'{width} overflow warning displayed after seven');ck('Additional vehicle' in guide.inner_text() and '$' not in guide.inner_text(),f'{width} inline seven quote');ck(page.locator('#submit-button').is_disabled() and page.locator('#overflow-count').is_visible(),f'{width} group requires exact count');page.locator('#overflow-count').fill('8');ck(page.locator('#submit-button').is_enabled() and page.locator('#total-price').inner_text()=='' and 'Call SET' not in page.locator('#passenger-warning').inner_text(),f'{width} group eight online quote only')
   choose(page,'#number-of-passengers','6');check_box(page,'#round-trip',False);hp(page,225,f'{width} return to six');ck(not page.locator('#round-trip-discount-row').is_visible(),f'{width} discount clears on one-way')
   choose(page,'#dropoff','st-john');hreview(page,f'{width} St John')
   choose(page,'#dropoff','villa-private-residence');hreview(page,f'{width} custom')
@@ -138,7 +138,7 @@ with sync_playwright() as p:
    choose(page,'#passengers',str(i));bp(page,[325,325,375,375,425,425][i-1],f'{width} alternate round trip {i}');ck('$25 round-trip savings' in page.locator('#pricingText').inner_text(),f'{width} alternate savings {i}')
   choose(page,'#returnDropoff','The Ritz-Carlton, St. Thomas');breview(page,f'{width} alternate mixed route quote only')
   choose(page,'#returnDropoff','Cyril E. King Airport')
-  choose(page,'#passengers','7');breview(page,f'{width} alternate group');ck(page.locator('#passenger-warning').is_visible(),f'{width} alternate overflow warning')
+  choose(page,'#passengers','7');breview(page,f'{width} alternate group');ck(page.locator('#passenger-warning').is_visible() and page.locator('#overflow-count').is_visible(),f'{width} alternate overflow warning');page.locator('#overflow-count').fill('8');ck('Additional vehicle' in page.locator('#pricingText').inner_text() and '$' not in page.locator('#pricingText').inner_text() and 'Call SET' not in page.locator('#passenger-warning').inner_text(),f'{width} alternate exact online quote')
   choose(page,'#passengers','6');choose(page,'#roundtrip','no');bp(page,225,f'{width} alternate back to six')
   choose(page,'#dropoff','St. John-Connected Trip');breview(page,f'{width} alternate St John')
   choose(page,'#dropoff','Other / Custom Location');breview(page,f'{width} alternate custom')

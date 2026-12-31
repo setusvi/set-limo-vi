@@ -546,7 +546,8 @@
               <option value="6">6</option>
               <option value="7">7+ (additional vehicle required)</option>
             </select>
-            <p id="passenger-warning" role="status" aria-live="polite" hidden>Additional vehicle required. <a href="tel:13406428686">Call SET at (340) 642-8686</a> with your exact passenger count for a coordinated quote.</p>
+            <div id="overflow-count-row" hidden><label for="overflow-count">Exact passenger count</label><input type="number" id="overflow-count" name="overflow-count" min="7" max="100" step="1" inputmode="numeric" disabled /></div>
+            <p id="passenger-warning" role="status" aria-live="polite" hidden>Additional vehicle required. Enter your exact passenger count to request a coordinated quote.</p>
           </div>
           <div class="field-group">
             <label for="roundtrip">Round Trip</label>
@@ -809,6 +810,11 @@
       const returnPickupCustom = document.getElementById('returnPickupCustom');
       const returnDropoffCustom = document.getElementById('returnDropoffCustom');
       const passengers = document.getElementById('passengers');
+      const overflowCount=document.getElementById('overflow-count'),overflowCountRow=document.getElementById('overflow-count-row');
+      function isOverflow(){return passengers.value==="7"}
+      function validOverflow(){const n=Number(overflowCount.value);return !isOverflow()||(Number.isInteger(n)&&n>=7&&n<=100)}
+      function partyCount(){return isOverflow()?(validOverflow()?Number(overflowCount.value):7):Number(passengers.value)}
+      function updateOverflow(){const overflow=isOverflow();overflowCountRow.hidden=!overflow;overflowCount.disabled=!overflow;overflowCount.required=overflow;if(!overflow)overflowCount.value="";overflowCount.setCustomValidity(validOverflow()?"":"Enter the exact passenger count, from 7 to 100.");passengers.setCustomValidity("");}
       const routeError = document.getElementById('routeError');
       const returnRouteError = document.getElementById('returnRouteError');
       const reviewBtn = document.getElementById('reviewBtn');
@@ -957,7 +963,7 @@
       function currentPricing() {
         const legs=[pricingLeg(pickup.value,dropoff.value)];
         if(roundtrip.value==='yes') legs.push(pricingLeg(returnPickup.value,returnDropoff.value));
-        return window.SET_PUBLIC_PRICING.preview({passengerCount:passengers.value,service:"transfer",legs});
+        return window.SET_PUBLIC_PRICING.preview({passengerCount:partyCount(),service:"transfer",legs});
       }
 
       function requiresManualPricing() {
@@ -967,7 +973,7 @@
       function getPricingText() {
         const result=currentPricing();
         if(result.kind==="pending") {
-          return window.SET_PUBLIC_PRICING.airportRateGuide(passengers.value);
+          return window.SET_PUBLIC_PRICING.airportRateGuide(partyCount());
         }
         if(result.kind!=="estimate") return result.reason;
         return "Estimated "+(result.airport?"St. Thomas airport":"St. Thomas point-to-point")+" transfer: $"+result.total+(result.roundTripDiscount?" (includes $"+result.roundTripDiscount+" round-trip savings)":"")+". Final terms are confirmed by SET.";
@@ -1058,7 +1064,7 @@
         if (!isFilled(dropoff)) return false;
         if (isCustomLocation(pickup) && !isFilled(pickupCustom)) return false;
         if (isCustomLocation(dropoff) && !isFilled(dropoffCustom)) return false;
-        if (!isFilled(passengers) || Number(passengers.value) > 6) return false;
+        if (!isFilled(passengers) || !validOverflow()) return false;
         if (!isFilled(roundtrip)) return false;
         if (flightNumberField.required && !isFilled(flightNumberField)) return false;
 
@@ -1075,9 +1081,9 @@
       }
 
       function updateReviewActionVisibility() {
-        const overflow = Number(passengers.value) > 6;
+        const overflow = isOverflow(); updateOverflow();
         document.getElementById('passenger-warning').hidden = !overflow;
-        passengers.setCustomValidity(overflow ? 'Additional vehicle required. Call SET at (340) 642-8686 with your exact passenger count for a coordinated quote.' : '');
+        passengers.setCustomValidity('');
         const ready = validateSchedule() && isReviewReady();
         formActions.classList.toggle('is-hidden', !ready);
         reviewBtn.disabled = !ready;
@@ -1211,7 +1217,7 @@
           pickup: resolveLocation(pickup, pickupCustom),
           dropoff: resolveLocation(dropoff, dropoffCustom),
           route: resolveLocation(pickup, pickupCustom) + ' → ' + resolveLocation(dropoff, dropoffCustom),
-          passengers: getFieldValue(passengers.value, ''),
+          passengers: getFieldValue(String(partyCount()), ''),
           roundtrip: roundtrip.value === 'yes' ? 'Yes' : 'No',
           return_date: roundtrip.value === 'yes' ? formatDateValue(returnDateField.value) : 'Not applicable.',
           return_time: roundtrip.value === 'yes' ? getFieldValue(returnTimeField.value, '') : 'Not applicable.',
@@ -1257,7 +1263,7 @@
         reviewFields.time.textContent = getFieldValue(timeField.value);
         reviewFields.route.textContent = route;
         reviewFields.flightNumber.textContent = getFieldValue(flightNumberField.value, 'Not provided.');
-        reviewFields.passengers.textContent = getFieldValue(passengers.value);
+        reviewFields.passengers.textContent = getFieldValue(String(partyCount()));
         reviewFields.roundTrip.textContent = roundTripText;
         reviewFields.pricing.textContent = getPricingText();
         reviewFields.notes.textContent = getFieldValue(notesField.value, 'None provided.');
@@ -1325,13 +1331,13 @@
         });
       });
 
-      [nameField, emailField, timeField, notesField, flightNumberField, passengers, returnTimeField].forEach(function (el) {
+      [nameField, emailField, timeField, notesField, flightNumberField, passengers, overflowCount, returnTimeField].forEach(function (el) {
         if (!el) return;
 
         const eventName = el.tagName === 'SELECT' ? 'change' : 'input';
         el.addEventListener(eventName, function () {
           hidePanels();
-          if (el === passengers) updatePricingNote();
+          if (el === passengers || el===overflowCount) updatePricingNote();
           updateReviewActionVisibility();
         });
       });
@@ -1371,7 +1377,7 @@
 
       reviewBtn.addEventListener('click', function () {
         updateRouteDependentFields();
-        if (Number(passengers.value) > 6 || !validateSchedule()) return;
+        if (!validOverflow() || !validateSchedule()) return;
 
         if (hasBlockedRoute().hasBlocked) return;
         if (!bookingForm.reportValidity()) return;
@@ -1396,7 +1402,7 @@
 
       bookingForm.addEventListener('submit', async function (event) {
         event.preventDefault();
-        if (Number(passengers.value) > 6 || !validateSchedule()) return;
+        if (!validOverflow() || !validateSchedule()) return;
         updateRouteDependentFields();
 
         if (!reviewPanel.classList.contains('is-visible')) {

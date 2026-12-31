@@ -14,7 +14,7 @@
   const matchedLegacyDirectRate = 180;
   function preview(options) {
     const count = Number(options.passengerCount);
-    if (Number.isInteger(count) && count > 6) return {kind:"review", reason:"Additional vehicle required. Call SET with your exact passenger count."};
+    if (Number.isInteger(count) && count > 6) return {kind:"review", reason:"Additional vehicle required. Request a coordinated quote."};
     if (options.service === "private-charter") {
       const hours = Number(options.hours);
       const price = Number.isInteger(hours) ? chauffeurPackages[hours] : undefined;

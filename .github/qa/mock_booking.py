@@ -15,7 +15,7 @@ def ck(v,label):
  assert v,label
  cases.append(label)
 def phone_checks(page,width,entry):
- label=f'{width} {entry}';ph=page.locator('#phone');ph.fill('');ph.press_sequentially('3405550123')
+ label=f'{width} {entry}';ph=page.locator('#phone');ck(ph.input_value()=='' and not ph.get_attribute('placeholder'),label+' fresh field blank with no example');ph.fill('');ph.press_sequentially('3405550123')
  ck(ph.input_value()=='(340) 555-0123' and ph.evaluate('e=>e.checkValidity()'),label+' US phone formats while typing')
  ph.press('Backspace');ck(ph.input_value()=='(340) 555-012' and not ph.evaluate('e=>e.checkValidity()'),label+' incomplete validation')
  ph.fill('340555');ph.press('End');ph.press('Backspace');ck(ph.input_value()=='(340) 55',label+' removes preceding digit across dash')

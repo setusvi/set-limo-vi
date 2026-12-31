@@ -1050,6 +1050,7 @@
               </select>
             </div>
           </div>
+          <p id="service-price-guidance" class="estimate-confirmation" role="status" aria-live="polite" hidden></p>
           <p id="service-agreement-note" class="estimate-confirmation" hidden>After we confirm availability, we’ll send you a quote and service agreement. Your date is reserved once you sign and any required deposit clears.</p>
         </div>
 
@@ -1378,6 +1379,7 @@
         const serviceType = getRequiredElement("service-type");
         const hoursRequested = getRequiredElement("hours-requested");
         const serviceAgreementNote = getRequiredElement("service-agreement-note");
+        const servicePriceGuidance = getRequiredElement("service-price-guidance");
         const hoursRequestedRow = getRequiredElement("hours-requested-row");
         const pickup = getRequiredElement("pickup");
         const dropoff = getRequiredElement("dropoff");
@@ -1541,6 +1543,18 @@
           serviceEstimateLabel.style.display=show?"block":"none";
           priceBreakdown.style.display=show?"block":"none";
           const result=currentPricing();
+          // Guidance uses the same public price policy, never a separate customer fare.
+          servicePriceGuidance.hidden = !serviceType.value;
+          if (!serviceType.value) {
+            servicePriceGuidance.textContent = "";
+          } else if (result.kind === "estimate") {
+            servicePriceGuidance.textContent = "Estimated trip fare: $" + result.total + ". Final terms confirmed by SET.";
+          } else if (result.kind === "pending" && serviceType.value === "transfer") {
+            const standard = window.SET_PUBLIC_PRICING.preview({passengerCount:1,service:"transfer",extraStop:false,legs:[{ready:true,known:true,same:false,airport:true}]});
+            servicePriceGuidance.textContent = "Standard airport transfers: $" + standard.total + " one-way / $" + standard.total * 2 + " round trip for up to six passengers. Select your route for the trip estimate.";
+          } else {
+            servicePriceGuidance.textContent = (result.reason || "Request for Quote.").replace("Request for Quote / Owner Review.", "Request for Quote.");
+          }
           const numeric=show&&result.kind==="estimate";
           baseRateRow.style.display=numeric?"flex":"none";
           estimateTotalRow.style.display=numeric?"flex":"none";

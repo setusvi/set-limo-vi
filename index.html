@@ -1814,7 +1814,10 @@
           submitButton.textContent = isSubmitting ? "Sending..." : "Submit";
         }
 
-        serviceType.addEventListener("change", refreshForm);
+        serviceType.addEventListener("change", function () {
+          hoursRequested.value = "";
+          refreshForm();
+        });
         hoursRequested.addEventListener("change", refreshForm);
         pickup.addEventListener("change", refreshForm);
         dropoff.addEventListener("change", refreshForm);

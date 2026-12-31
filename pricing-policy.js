@@ -1,7 +1,7 @@
-/* SET-2027-CHAUFFEUR-R3 — public indicative pricing only; no acceptance or payment. */
+/* SET-2027-CHAUFFEUR-R4 — public indicative pricing only; no acceptance or payment. */
 (function () {
   "use strict";
-  const airportTiers = Object.freeze([Object.freeze({max:2,label:"1-2",oneWay:175}),Object.freeze({max:4,label:"3-4",oneWay:200}),Object.freeze({max:6,label:"5-6",oneWay:225})]);
+  const airportTiers = Object.freeze([Object.freeze({max:1,label:"1",oneWay:150}),Object.freeze({max:4,label:"2-4",oneWay:175}),Object.freeze({max:6,label:"5-6",oneWay:200})]);
   const airportRoundTripDiscount = 25;
   function airportTier(count) { return airportTiers.find(tier => count >= 1 && count <= tier.max); }
   function airportRateGuide(passengerCount) {
@@ -32,5 +32,5 @@
     const roundTripDiscount = airport && options.legs.length === 2 ? airportRoundTripDiscount : 0;
     return {kind:"estimate",baseRate,total:baseRate*options.legs.length-roundTripDiscount,roundMultiplier:options.legs.length,airport,roundTripDiscount};
   }
-  window.SET_PUBLIC_PRICING = Object.freeze({version:"SET-2027-CHAUFFEUR-R3",airportRateGuide,preview});
+  window.SET_PUBLIC_PRICING = Object.freeze({version:"SET-2027-CHAUFFEUR-R4",airportRateGuide,preview});
 })();

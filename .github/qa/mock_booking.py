@@ -65,7 +65,7 @@ with sync_playwright() as w:
    ck(page.locator('#overflow-count').is_visible() and page.locator('#submit-button').is_disabled(),label+' seven plus requires actual count')
    page.locator('#overflow-count').fill('6');ck(page.locator('#submit-button').is_disabled(),label+' invalid extra count blocked')
    page.locator('#overflow-count').fill('8');ck(page.locator('#submit-button').is_enabled() and 'Call SET' not in page.locator('#passenger-warning').inner_text(),label+' eight online request allowed')
-   wording=review();ck('8' in wording and '$175.00' not in wording and '$225.00' not in wording,label+' eight review no single-vehicle price')
+   wording=review();ck('8' in wording and all(v not in wording for v in ['$150.00','$175.00','$200.00']),label+' eight review no single-vehicle price')
    send();page.locator('#homepage-status').filter(has_text='Awaiting SET acceptance').wait_for()
    ck(len(f.commits)==3 and f.requests[-1]['partySize']==8 and 'Rate pending owner review' in page.locator('#homepage-status').inner_text(),label+' exact eight durable quote payload')
    page.close()

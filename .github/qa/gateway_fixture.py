@@ -27,7 +27,7 @@ class Fixture:
   if h['service']=='transfer' and not h['stopDetails'] and x['partySize']<=6:
    if route=={'red-hook','ritz-carlton-st-thomas'} and x['partySize']<=4:estimate=18000*len(x['legs'])
    elif 'cyril-e-king-airport' in route and len(route)==2 and route.intersection({'red-hook','westin-frenchmans-reef','ritz-carlton-st-thomas'}):
-    ow=17500 if x['partySize']<=2 else 20000 if x['partySize']<=4 else 22500
+    ow=15000 if x['partySize']==1 else 17500 if x['partySize']<=4 else 20000
     estimate=ow*len(x['legs'])-(2500 if len(x['legs'])==2 else 0)
   if u.path=='/v1/public/estimate':
    self.estimates.append(x)

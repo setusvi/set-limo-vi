@@ -70,20 +70,20 @@ with sync_playwright() as p:
   ck(not page.locator('#hours-requested-row').is_visible() and page.locator('#hours-requested').input_value()=='2',f'{width} transfer duration hidden with internal value')
   ck(not page.locator('#service-agreement-note').is_visible(),f'{width} transfer no extra agreement')
   guide=page.locator('#service-price-guidance')
-  ck(guide.is_visible() and all(price in guide.inner_text() for price in ['$175 / $325','$200 / $375','$225 / $425']),f'{width} immediate complete airport tier guidance')
-  for pax,ow,rt in [(1,175,325),(2,175,325),(3,200,375),(4,200,375),(5,225,425),(6,225,425)]:
+  ck(guide.is_visible() and all(price in guide.inner_text() for price in ['$150 / $275','$175 / $325','$200 / $375']),f'{width} immediate complete airport tier guidance')
+  for pax,ow,rt in [(1,150,275),(2,175,325),(3,175,325),(4,175,325),(5,200,375),(6,200,375)]:
    choose(page,'#number-of-passengers',str(pax));ck(f'{chr(36)}{ow} one-way / {chr(36)}{rt} round trip per vehicle' in guide.inner_text(),f'{width} immediate selected tier {pax}')
   hreview(page,f'{width} incomplete')
   choose(page,'#pickup','cyril-e-king-airport');choose(page,'#dropoff','red-hook')
   for i in range(1,7):
-   one_way=[175,175,200,200,225,225][i-1];choose(page,'#number-of-passengers',str(i));hp(page,one_way,f'{width} airport {i}');ck(f'Estimated trip fare: {chr(36)}{one_way}' in guide.inner_text(),f'{width} inline estimate {i}')
+   one_way=[150,175,175,175,200,200][i-1];choose(page,'#number-of-passengers',str(i));hp(page,one_way,f'{width} airport {i}');ck(f'Estimated trip fare: {chr(36)}{one_way}' in guide.inner_text(),f'{width} inline estimate {i}')
   ck(not page.locator('#round-trip-discount-row').is_visible(),f'{width} discount hidden one-way')
   check_box(page,'#round-trip',True)
   for i in range(1,7):
-   rt=[325,325,375,375,425,425][i-1];choose(page,'#number-of-passengers',str(i));hp(page,rt,f'{width} airport round trip {i}');ck(f'Estimated trip fare: {chr(36)}{rt}' in guide.inner_text(),f'{width} inline roundtrip {i}')
+   rt=[275,325,325,325,375,375][i-1];choose(page,'#number-of-passengers',str(i));hp(page,rt,f'{width} airport round trip {i}');ck(f'Estimated trip fare: {chr(36)}{rt}' in guide.inner_text(),f'{width} inline roundtrip {i}')
    ck(page.locator('#round-trip-discount-row').is_visible() and '-$25' in page.locator('#round-trip-discount-row').inner_text(),f'{width} visible $25 discount {i}')
   choose(page,'#number-of-passengers','7');hreview(page,f'{width} group 7');ck(page.locator('#passenger-warning').is_visible(),f'{width} overflow warning displayed after seven');ck('Additional vehicle' in guide.inner_text() and '$' not in guide.inner_text(),f'{width} inline seven quote');ck(page.locator('#submit-button').is_disabled() and page.locator('#overflow-count').is_visible(),f'{width} group requires exact count');page.locator('#overflow-count').fill('8');ck(page.locator('#submit-button').is_enabled() and page.locator('#total-price').inner_text()=='' and 'Call SET' not in page.locator('#passenger-warning').inner_text(),f'{width} group eight online quote only')
-  choose(page,'#number-of-passengers','6');check_box(page,'#round-trip',False);hp(page,225,f'{width} return to six');ck(not page.locator('#round-trip-discount-row').is_visible(),f'{width} discount clears on one-way')
+  choose(page,'#number-of-passengers','6');check_box(page,'#round-trip',False);hp(page,200,f'{width} return to six');ck(not page.locator('#round-trip-discount-row').is_visible(),f'{width} discount clears on one-way')
   choose(page,'#dropoff','st-john');hreview(page,f'{width} St John')
   choose(page,'#dropoff','villa-private-residence');hreview(page,f'{width} custom')
   choose(page,'#dropoff','red-hook');check_box(page,'#extra-stop',True);hreview(page,f'{width} extra stop')

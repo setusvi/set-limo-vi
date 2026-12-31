@@ -1465,8 +1465,8 @@
         const leg = pricingLeg("cyril-e-king-airport","red-hook");
         const reverse = pricingLeg("red-hook","cyril-e-king-airport");
         const p=window.SET_PUBLIC_PRICING;
-        console.assert(p.preview({passengerCount:1,service:"transfer",legs:[leg]}).total===175,"Airport one way");
-        console.assert(p.preview({passengerCount:6,service:"transfer",legs:[leg,reverse]}).total===425,"Six passenger airport round trip");
+        console.assert(p.preview({passengerCount:1,service:"transfer",legs:[leg]}).total===150,"Airport one way");
+        console.assert(p.preview({passengerCount:6,service:"transfer",legs:[leg,reverse]}).total===375,"Six passenger airport round trip");
         console.assert(p.preview({passengerCount:7,service:"transfer",legs:[leg]}).kind==="review","Additional vehicle requires a quote");
         console.assert(p.preview({passengerCount:1,service:"private-charter",legs:[leg]}).kind==="review","Charter quote only");
         console.assert(requiresAdditionalInstructions("other","red-hook")===true,"Other pickup requires instructions");

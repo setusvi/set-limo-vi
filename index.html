@@ -1094,7 +1094,7 @@
         </div>
 
         <div class="form-row field-card field-select">
-          <label for="booking-time">Service Time</label>
+          <label for="booking-time">Service Time (AST)</label>
           <select id="booking-time" name="booking-time" required>
             <option value="" disabled selected hidden></option>
           </select>
@@ -1227,7 +1227,7 @@
               <input type="date" id="return-date" name="return-date" />
             </div>
             <div class="return-select-field">
-              <label for="return-time">Return Time</label>
+              <label for="return-time">Return Time (AST)</label>
               <select id="return-time" name="return-time">
                 <option value="" disabled selected hidden></option>
               </select>
@@ -1328,6 +1328,7 @@
             <h3 id="review-heading" tabindex="-1">Review Your Reservation Request</h3>
             <p>Review your details before sending. This is a request, not a confirmed reservation.</p>
             <dl id="reservation-review-list" style="overflow-wrap:anywhere;"></dl>
+            <p id="review-policy-links" class="estimate-confirmation">Please review our <a href="terms.html" target="_blank" rel="noopener noreferrer" style="color:var(--bronze-light);text-decoration:underline;">Terms &amp; Conditions</a> and <a href="privacy.html" target="_blank" rel="noopener noreferrer" style="color:var(--bronze-light);text-decoration:underline;">Privacy Policy</a>.</p>
             <button type="button" id="edit-reservation">Edit Request</button>
           </section>
           <button type="submit" id="submit-button">Review Reservation Request</button>
@@ -1408,7 +1409,7 @@
       }
 
       function getLocalDateInputValue(date) {
-        const timezoneOffset = date.getTimezoneOffset() * 60000;
+        const timezoneOffset = 4 * 60 * 60000; // USVI uses AST (UTC-4) year-round.
         return new Date(date.getTime() - timezoneOffset).toISOString().split("T")[0];
       }
 
@@ -1926,18 +1927,18 @@
             return;
           }
 
-          const selectedDate = new Date(bookingDate.value + "T" + bookingTime.value);
+          const selectedDate = new Date(bookingDate.value + "T" + bookingTime.value + ":00-04:00");
           const nowCheck = new Date();
           const sameRoute = Boolean(serviceType.value !== "private-charter" && pickup.value && dropoff.value && pickup.value === dropoff.value);
 
-          if (selectedDate < nowCheck) {
+          if (!Number.isFinite(selectedDate.getTime()) || selectedDate <= nowCheck) {
             alert("Please select a future time.");
             return;
           }
 
           if (roundTrip.checked) {
-            const selectedReturnDate = new Date(returnDate.value + "T" + returnTime.value);
-            if (selectedReturnDate <= selectedDate) {
+            const selectedReturnDate = new Date(returnDate.value + "T" + returnTime.value + ":00-04:00");
+            if (!Number.isFinite(selectedReturnDate.getTime()) || selectedReturnDate <= selectedDate) {
               alert("Return trip must be after the initial service time.");
               return;
             }

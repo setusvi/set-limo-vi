@@ -431,7 +431,7 @@
             <input id="date" name="date" type="date" required />
           </div>
           <div class="field-group">
-            <label for="time">Time</label>
+            <label for="time">Service Time (AST)</label>
             <select id="time" name="time" required>
               <option value="">Select time</option>
             </select>
@@ -565,7 +565,7 @@
               <input id="returnDate" name="return_date" type="date" />
             </div>
             <div class="field-group">
-              <label for="returnTime">Return Time</label>
+              <label for="returnTime">Return Time (AST)</label>
               <select id="returnTime" name="return_time">
                 <option value="">Select return time</option>
               </select>
@@ -682,13 +682,15 @@
           <p class="pricing-text" id="pricingText">Standard airport rates per vehicle (one-way / round trip): 1-2 passengers $175 / $325; 3-4 passengers $200 / $375; 5-6 passengers $225 / $425. Select your route and passengers for the trip estimate.</p>
         </div>
 
+        <p id="schedule-warning" role="status" aria-live="polite" hidden style="color:var(--gold);margin:0;"></p>
         <div class="actions is-hidden" id="formActions">
           <button class="btn btn-primary" type="button" id="reviewBtn">Review Reservation Request</button>
         </div>
 
         <section class="review-panel" id="reviewPanel" aria-live="polite">
           <h2 class="review-title">Review Your Reservation Request</h2>
-          <p class="review-subline">Review your trip details before sending your request.</p>
+          <p class="review-subline">Review your details before sending. This is a request, not a confirmed reservation.</p>
+          <p id="review-policy-links" class="review-subline">Please review our <a href="terms.html" target="_blank" rel="noopener noreferrer" style="color:var(--gold);text-decoration:underline;">Terms &amp; Conditions</a> and <a href="privacy.html" target="_blank" rel="noopener noreferrer" style="color:var(--gold);text-decoration:underline;">Privacy Policy</a>.</p>
 
           <div class="review-grid">
             <div class="review-item"><span class="review-label">Name</span><span class="review-text" id="reviewName">—</span></div>
@@ -994,7 +996,7 @@
 
       function syncDateLimits() {
         const today = new Date();
-        const offset = today.getTimezoneOffset();
+        const offset = 4 * 60; // USVI AST is UTC-4 year-round.
         const localToday = new Date(today.getTime() - offset * 60000).toISOString().split('T')[0];
         dateField.min = localToday;
         returnDateField.min = dateField.value || localToday;
@@ -1021,6 +1023,25 @@
 
       function isFilled(fieldEl) {
         return Boolean(fieldEl && String(fieldEl.value || '').trim());
+      }
+
+      function astTimestamp(dateValue, displayTime) {
+        const match = /^(1[0-2]|[1-9]):([0-5][0-9]) (AM|PM)$/.exec(displayTime || '');
+        if (!dateValue || !match) return NaN;
+        const hour = Number(match[1]) % 12 + (match[3] === 'PM' ? 12 : 0);
+        return Date.parse(dateValue+'T'+String(hour).padStart(2,'0')+':'+match[2]+':00-04:00');
+      }
+      function validateSchedule() {
+        const pickupTime=astTimestamp(dateField.value,timeField.value);
+        const returnTime=astTimestamp(returnDateField.value,returnTimeField.value);
+        const initialError=dateField.value && timeField.value && (!Number.isFinite(pickupTime) || pickupTime<=Date.now()) ? 'Select a future pickup time (Virgin Islands local time).' : '';
+        const returnError=roundtrip.value==='yes' && returnDateField.value && returnTimeField.value && Number.isFinite(pickupTime) && (!Number.isFinite(returnTime) || returnTime<=pickupTime) ? 'Return time must be after pickup time.' : '';
+        timeField.setCustomValidity(initialError);
+        returnTimeField.setCustomValidity(returnError);
+        const warning=document.getElementById('schedule-warning');
+        warning.textContent=initialError||returnError;
+        warning.hidden=!(initialError||returnError);
+        return !(initialError||returnError);
       }
 
       function isReviewReady() {
@@ -1057,7 +1078,7 @@
         const overflow = Number(passengers.value) > 6;
         document.getElementById('passenger-warning').hidden = !overflow;
         passengers.setCustomValidity(overflow ? 'Additional vehicle required. Call SET at (340) 642-8686 with your exact passenger count for a coordinated quote.' : '');
-        const ready = isReviewReady();
+        const ready = validateSchedule() && isReviewReady();
         formActions.classList.toggle('is-hidden', !ready);
         reviewBtn.disabled = !ready;
         reviewBtn.style.opacity = ready ? '1' : '0.6';
@@ -1307,7 +1328,7 @@
 
       reviewBtn.addEventListener('click', function () {
         updateRouteDependentFields();
-        if (Number(passengers.value) > 6) return;
+        if (Number(passengers.value) > 6 || !validateSchedule()) return;
 
         if (hasBlockedRoute().hasBlocked) return;
         if (!bookingForm.reportValidity()) return;
@@ -1332,7 +1353,7 @@
 
       bookingForm.addEventListener('submit', async function (event) {
         event.preventDefault();
-        if (Number(passengers.value) > 6) return;
+        if (Number(passengers.value) > 6 || !validateSchedule()) return;
         updateRouteDependentFields();
 
         if (!reviewPanel.classList.contains('is-visible')) {

@@ -619,7 +619,7 @@
 
         <div class="pricing-note" id="pricingNote">
           <span class="pricing-title">Pricing</span>
-          <p class="pricing-text" id="pricingText">Standard St. Thomas airport transfers: $225 one-way / $450 round trip for up to six passengers. Select your route and passengers for the estimate.</p>
+          <p class="pricing-text" id="pricingText">Standard airport rates per vehicle (one-way / round trip): 1-2 passengers $175 / $325; 3-4 passengers $200 / $375; 5-6 passengers $225 / $425. Select your route and passengers for the trip estimate.</p>
         </div>
 
         <div class="actions is-hidden" id="formActions">
@@ -729,7 +729,7 @@
     <p><strong>Trip Details Confirmed:</strong> {{policy_agreed}}</p>
   -->
 
-  <script src="pricing-policy.js"></script>
+  <script src="pricing-policy.js?v=SET-2027-AIRPORT-OWNER-R2"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       const pickup = document.getElementById('pickup');
@@ -904,8 +904,11 @@
 
       function getPricingText() {
         const result=currentPricing();
+        if(result.kind==="pending") {
+          return window.SET_PUBLIC_PRICING.airportRateGuide(passengers.value);
+        }
         if(result.kind!=="estimate") return result.reason;
-        return "Estimated "+(result.airport?"St. Thomas airport":"St. Thomas point-to-point")+" transfer: $"+result.total+". Final terms are confirmed by SET.";
+        return "Estimated "+(result.airport?"St. Thomas airport":"St. Thomas point-to-point")+" transfer: $"+result.total+(result.roundTripDiscount?" (includes $"+result.roundTripDiscount+" round-trip savings)":"")+". Final terms are confirmed by SET.";
       }
 
       function updatePricingNote() {

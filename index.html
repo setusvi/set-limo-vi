@@ -1297,6 +1297,10 @@
             <span>Round trip</span>
             <span>x<span id="breakdown-round-trip-multiplier">1</span></span>
           </div>
+          <div id="round-trip-discount-row" class="estimate-row" style="display: none;">
+            <span>Round-trip savings</span>
+            <span>-$<span id="breakdown-round-trip-discount"></span></span>
+          </div>
           <div id="estimate-total-row" class="estimate-row estimate-total">
             <span>Estimated total</span>
             <span>$<span id="total-price"></span></span>
@@ -1340,7 +1344,7 @@
     </div>
   </footer>
 
-  <script src="pricing-policy.js"></script>
+  <script src="pricing-policy.js?v=SET-2027-AIRPORT-OWNER-R2"></script>
   <script>
     (function () {
       "use strict";
@@ -1434,8 +1438,8 @@
         const leg = pricingLeg("cyril-e-king-airport","red-hook");
         const reverse = pricingLeg("red-hook","cyril-e-king-airport");
         const p=window.SET_PUBLIC_PRICING;
-        console.assert(p.preview({passengerCount:1,service:"transfer",legs:[leg]}).total===225,"Airport one way");
-        console.assert(p.preview({passengerCount:6,service:"transfer",legs:[leg,reverse]}).total===450,"Six passenger airport round trip");
+        console.assert(p.preview({passengerCount:1,service:"transfer",legs:[leg]}).total===175,"Airport one way");
+        console.assert(p.preview({passengerCount:6,service:"transfer",legs:[leg,reverse]}).total===425,"Six passenger airport round trip");
         console.assert(p.preview({passengerCount:7,service:"transfer",legs:[leg]}).kind==="review","Additional vehicle requires a quote");
         console.assert(p.preview({passengerCount:1,service:"private-charter",legs:[leg]}).kind==="review","Charter quote only");
         console.assert(requiresAdditionalInstructions("other","red-hook")===true,"Other pickup requires instructions");
@@ -1487,6 +1491,8 @@
         const stJohnAdjustmentRow = getRequiredElement("st-john-adjustment-row");
         const passengerAdjustmentRow = getRequiredElement("passenger-adjustment-row");
         const roundTripAdjustmentRow = getRequiredElement("round-trip-adjustment-row");
+        const roundTripDiscountRow = getRequiredElement("round-trip-discount-row");
+        const roundTripDiscountEl = getRequiredElement("breakdown-round-trip-discount");
         const returnTripSection = getRequiredElement("return-trip-section");
 
         function setTodayMinimums() {
@@ -1618,10 +1624,9 @@
           if (!serviceType.value) {
             servicePriceGuidance.textContent = "";
           } else if (result.kind === "estimate") {
-            servicePriceGuidance.textContent = "Estimated trip fare: $" + result.total + ". Final terms confirmed by SET.";
+            servicePriceGuidance.textContent = "Estimated trip fare: $" + result.total + (result.roundTripDiscount ? " (includes $" + result.roundTripDiscount + " round-trip savings)" : "") + ". Final terms confirmed by SET.";
           } else if (result.kind === "pending" && serviceType.value === "transfer") {
-            const standard = window.SET_PUBLIC_PRICING.preview({passengerCount:1,service:"transfer",extraStop:false,legs:[{ready:true,known:true,same:false,airport:true}]});
-            servicePriceGuidance.textContent = "Standard airport transfers: $" + standard.total + " one-way / $" + standard.total * 2 + " round trip for up to six passengers. Select your route for the trip estimate.";
+            servicePriceGuidance.textContent = window.SET_PUBLIC_PRICING.airportRateGuide(numPassengers.value);
           } else {
             servicePriceGuidance.textContent = (result.reason || "Request for Quote.").replace("Request for Quote / Owner Review.", "Request for Quote.");
           }
@@ -1631,6 +1636,8 @@
           stJohnAdjustmentRow.style.display="none";
           passengerAdjustmentRow.style.display="none";
           roundTripAdjustmentRow.style.display=numeric&&result.roundMultiplier>1?"flex":"none";
+          roundTripDiscountRow.style.display=numeric&&result.roundTripDiscount>0?"flex":"none";
+          roundTripDiscountEl.textContent=numeric&&result.roundTripDiscount>0?String(result.roundTripDiscount):"";
           reviewEstimateMessage.style.display=show&&!numeric?"block":"none";
           reviewEstimateMessage.textContent=result.reason||"";
           breakdownBase.textContent=numeric?String(result.baseRate):"";

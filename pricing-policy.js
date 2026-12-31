@@ -1,7 +1,15 @@
-/* SET-2027-AIRPORT-OWNER-R1 — public indicative pricing only; no acceptance or payment. */
+/* SET-2027-AIRPORT-OWNER-R2 — public indicative pricing only; no acceptance or payment. */
 (function () {
   "use strict";
-  const airportRate = 225;
+  const airportTiers = Object.freeze([Object.freeze({max:2,label:"1-2",oneWay:175}),Object.freeze({max:4,label:"3-4",oneWay:200}),Object.freeze({max:6,label:"5-6",oneWay:225})]);
+  const airportRoundTripDiscount = 25;
+  function airportTier(count) { return airportTiers.find(tier => count >= 1 && count <= tier.max); }
+  function airportRateGuide(passengerCount) {
+    const count = Number(passengerCount);
+    const tier = Number.isInteger(count) ? airportTier(count) : undefined;
+    if (tier) return "Standard airport transfers for " + count + (count===1?" passenger":" passengers") + ": $" + tier.oneWay + " one-way / $" + (tier.oneWay*2-airportRoundTripDiscount) + " round trip per vehicle (save $" + airportRoundTripDiscount + "). Select your route for the trip estimate.";
+    return "Standard airport rates per vehicle (one-way / round trip): " + airportTiers.map(t => t.label + " passengers $" + t.oneWay + " / $" + (t.oneWay*2-airportRoundTripDiscount)).join("; ") + ". Select your route and passengers for the trip estimate.";
+  }
   const matchedLegacyDirectRate = 180;
   function preview(options) {
     const count = Number(options.passengerCount);
@@ -12,8 +20,9 @@
     if (options.legs.some(leg=>leg.airport) && !options.legs.every(leg=>leg.airport)) return {kind:"review",reason:"Request for Quote / Owner Review. Mixed itineraries require confirmation."};
     const airport = options.legs.every(leg=>leg.airport);
     if (!airport && count > 4) return {kind:"review",reason:"Request for Quote / Owner Review. Additional passengers on non-airport transfers require confirmation."};
-    const baseRate=airport ? airportRate : matchedLegacyDirectRate;
-    return {kind:"estimate",baseRate,total:baseRate*options.legs.length,roundMultiplier:options.legs.length,airport};
+    const baseRate=airport ? airportTier(count).oneWay : matchedLegacyDirectRate;
+    const roundTripDiscount = airport && options.legs.length === 2 ? airportRoundTripDiscount : 0;
+    return {kind:"estimate",baseRate,total:baseRate*options.legs.length-roundTripDiscount,roundMultiplier:options.legs.length,airport,roundTripDiscount};
   }
-  window.SET_PUBLIC_PRICING = Object.freeze({version:"SET-2027-AIRPORT-OWNER-R1",preview});
+  window.SET_PUBLIC_PRICING = Object.freeze({version:"SET-2027-AIRPORT-OWNER-R2",airportRateGuide,preview});
 })();

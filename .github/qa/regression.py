@@ -60,7 +60,7 @@ with sync_playwright() as p:
   ck(not page.locator('#number-of-passengers').evaluate('(e)=>e.validity.valid'),f'{width} selection remains required')
   ck(page.locator('#number-of-passengers option').evaluate_all('(o)=>o.map(e=>e.value)')==['','1','2','3','4','5','6','7'],f'{width} passenger numeric choices unchanged')
   ck(page.locator('#number-of-passengers option[value="7"]').inner_text()=='7+ (additional vehicle required)',f'{width} overflow dropdown label')
-  ck('Our executive van seats up to six passengers.' in page.locator('body').inner_text(),f'{width} capacity remains in About')
+  ck('Superb Executive Transportation offers private chauffeur service in St. Thomas, with St. John service by arrangement.' in page.locator('body').inner_text() and 'Our executive van seats up to six passengers.' in page.locator('body').inner_text(),f'{width} approved About and capacity copy')
   ck(page.locator('#services .card h3').all_inner_texts()==['Airport & Private Transfers','Private Chauffeur (Hourly / Daily)','Weddings & Special Events','Multi-Day / On-Call Service'],f'{width} matching service cards')
   cards=page.locator('#services .card p').all_inner_texts();ck(len(cards)==4 and 'St. John by arrangement' in cards[0] and 'Hourly: 3–4 hours. Daily: 5–8 hours.' in cards[1] and 'corporate events' in cards[2] and 'daily itinerary' in cards[3],f'{width} concise service descriptions match actual offering')
   ck(not page.locator('#hours-requested-row').is_visible() and page.locator('#hours-requested').input_value()=='2',f'{width} transfer duration hidden with internal value')

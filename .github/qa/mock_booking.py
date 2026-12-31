@@ -19,7 +19,8 @@ with sync_playwright() as w:
    f=Fixture(page,base);label=f'{width} {entry}'
    def fill(service='private-charter',hours='6',airport=False):
     for k,v in {'#booking-date':future,'#full-name':'TEST ONLY','#phone':'2025550101','#email':'case@example.invalid'}.items():page.locator(k).fill(v)
-    for k,v in {'#booking-time':'10:00','#service-type':service,'#pickup':'cyril-e-king-airport' if airport else 'red-hook','#dropoff':'ritz-carlton-st-thomas' if service=='transfer' else 'red-hook','#number-of-passengers':'2'}.items():page.locator(k).select_option(v)
+    page.locator('#booking-time').fill('12:05')
+    for k,v in {'#service-type':service,'#pickup':'cyril-e-king-airport' if airport else 'red-hook','#dropoff':'ritz-carlton-st-thomas' if service=='transfer' else 'red-hook','#number-of-passengers':'2'}.items():page.locator(k).select_option(v)
     if service=='private-charter':page.locator('#hours-requested').select_option(hours)
     if airport:page.locator('#flight-number').fill('UA1234');page.locator('#luggage-pieces').fill('2')
    def review():
@@ -35,7 +36,7 @@ with sync_playwright() as w:
    ph.fill('+13405550123');ck(ph.input_value()=='+1 (340) 555-0123' and ph.evaluate('e=>e.checkValidity()'),label+' pasted country code')
    ph.fill('+442079460958');ck(ph.input_value()=='+442079460958' and ph.evaluate('e=>e.checkValidity()'),label+' international number preserved')
    ph.fill('340555012345');ck(not ph.evaluate('e=>e.checkValidity()'),label+' excessive digits rejected not truncated')
-   fill();ck('$650' in review() and not f.requests,label+' quote review sends nothing')
+   fill();review_text=review();ck('$650' in review_text and not f.requests,label+' quote review sends nothing');ck(f.estimates[-1]['legs'][0]['time']=='12:05' and '12:05 PM' in review_text,label+' exact 12:05 pickup shown and transmitted to estimate')
    for dest,heading in [('terms.html','Terms and Conditions'),('privacy.html','Privacy Policy')]:
     with page.expect_popup() as popup:page.locator('#review-policy-links a[href="'+dest+'"]').click()
     doc=popup.value;doc.wait_for_load_state();ck(heading in doc.title(),label+' opens '+dest);doc.close()

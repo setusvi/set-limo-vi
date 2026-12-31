@@ -540,6 +540,18 @@
       -webkit-appearance: none;
     }
 
+    .time-field input[type="time"] {
+      color-scheme: dark;
+      min-height: 26px;
+      cursor: text;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-field input[type="time"]::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      opacity: 0.85;
+    }
+
     .date-field input[type="date"] {
       position: relative;
       padding-right: 28px;
@@ -1093,11 +1105,9 @@
           <input type="date" id="booking-date" name="booking-date" required />
         </div>
 
-        <div class="form-row field-card field-select">
-          <label for="booking-time">Service Time (AST)</label>
-          <select id="booking-time" name="booking-time" required>
-            <option value="" disabled selected hidden></option>
-          </select>
+        <div class="form-row field-card time-field">
+          <label for="booking-time">Pickup Time (St. Thomas)</label>
+          <input type="time" id="booking-time" name="booking-time" step="60" required />
         </div>
 
         <div class="form-row service-type-row field-card">
@@ -1228,11 +1238,9 @@
               <label for="return-date">Return Date</label>
               <input type="date" id="return-date" name="return-date" />
             </div>
-            <div class="return-select-field">
-              <label for="return-time">Return Time (AST)</label>
-              <select id="return-time" name="return-time">
-                <option value="" disabled selected hidden></option>
-              </select>
+            <div class="time-field">
+              <label for="return-time">Return Time (St. Thomas)</label>
+              <input type="time" id="return-time" name="return-time" step="60" />
             </div>
           </div>
         </div>
@@ -1256,22 +1264,7 @@
           <div id="route-warning" class="notice">Pickup and drop-off cannot be the same location.</div>
         </div>
 
-        <div class="form-section-label">Passenger &amp; Contact</div>
-
-        <div class="form-row field-card">
-          <label for="full-name">Full Name</label>
-          <input type="text" id="full-name" name="full-name" required />
-        </div>
-
-        <div class="form-row field-card">
-          <label for="phone">Phone Number</label>
-          <input type="tel" id="phone" name="phone" inputmode="tel" autocomplete="tel" required />
-        </div>
-
-        <div class="form-row field-card">
-          <label for="email">Email</label>
-          <input type="email" id="email" name="email" required />
-        </div>
+        <div class="form-section-label">Passengers &amp; Trip Details</div>
 
         <div class="form-row field-card">
           <label for="number-of-passengers">Passengers</label>
@@ -1325,6 +1318,23 @@
           <div class="estimate-confirmation">Final terms are confirmed before service.</div>
           <div id="st-john-estimate-note" class="estimate-note">St. John-connected trips require a coordinated quote.</div>
           <div id="extra-stop-estimate-note" class="estimate-note">Extra stop requested. Extra stops may affect the final rate.</div>
+        </div>
+
+        <div class="form-section-label">Contact Details</div>
+
+        <div class="form-row field-card">
+          <label for="full-name">Full Name</label>
+          <input type="text" id="full-name" name="full-name" required />
+        </div>
+
+        <div class="form-row field-card">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" name="phone" inputmode="tel" autocomplete="tel" required />
+        </div>
+
+        <div class="form-row field-card">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required />
         </div>
 
         <div class="form-row full">
@@ -1786,32 +1796,6 @@
           return hour + ":" + minute + " " + suffix;
         }
 
-        function populateTimeSelect(selectElement) {
-          const existingValue = selectElement.value;
-          selectElement.innerHTML = "";
-
-          const blankOption = document.createElement("option");
-          blankOption.value = "";
-          blankOption.disabled = true;
-          blankOption.selected = true;
-          blankOption.hidden = true;
-          selectElement.appendChild(blankOption);
-
-          for (let hour = 0; hour < 24; hour += 1) {
-            for (let minute = 0; minute < 60; minute += 15) {
-              const value = String(hour).padStart(2, "0") + ":" + String(minute).padStart(2, "0");
-              const option = document.createElement("option");
-              option.value = value;
-              option.textContent = formatTimeLabel(value);
-              selectElement.appendChild(option);
-            }
-          }
-
-          if (existingValue) {
-            selectElement.value = existingValue;
-          }
-        }
-
         function addPaymentTerms(text) {
           return text + " " + PAYMENT_TERMS;
         }
@@ -2062,8 +2046,6 @@
 
         try{const prior=readRetry();if(prior?.state==="received"&&/^WEB-[A-F0-9]{16}$/.test(prior.reference))showReceived({reference:prior.reference},true);}catch{}
         setTodayMinimums();
-        populateTimeSelect(bookingTime);
-        populateTimeSelect(returnTime);
         runSelfTests();
         refreshForm();
       });

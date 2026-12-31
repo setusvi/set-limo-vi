@@ -1,0 +1,43 @@
+"""Read-only asset/navigation checks for the existing checkout."""
+from qa_common import root,reports,launch
+from playwright.sync_api import sync_playwright
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from functools import partial
+from threading import Thread
+import hashlib,json
+class Handler(SimpleHTTPRequestHandler):
+ def log_message(self,*args):pass
+srv=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(root)));Thread(target=srv.serve_forever,daemon=True).start();base='http://127.0.0.1:'+str(srv.server_port)
+checks=[]
+def ck(ok,label):
+ assert ok,label
+ checks.append(label)
+# This exact QR was independently decoded from the public flyer.
+ck(hashlib.sha256((root/'png/qr-booking.png').read_bytes()).hexdigest()=='f2377189de9029b972bee08aa9d033e2a7254c3d4a1587ac48624d6ee75c5190','QR matches verified canonical booking image; changes require re-decoding')
+with sync_playwright() as p:
+ b=launch(p)
+ for width in [320,390,800,1280]:
+  page=b.new_page(viewport={'width':width,'height':850},reduced_motion='reduce')
+  page.context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') and r.request.method=='GET' else r.abort())
+  for name in ['index.html','booking.html','terms.html','privacy.html','flyer.html']:
+   resp=page.goto(base+'/'+name);ck(resp.status==200,f'{width} {name} reachable')
+   ck(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'{width} {name} fits screen')
+   if name=='index.html':
+    for section in ('services','gallery','book','home'):
+     page.locator('nav a[href="#'+section+'"]').click()
+     page.wait_for_function("id=>location.hash==='#'+id",arg=section)
+     ck(page.locator('#'+section).is_visible(),f'{width} nav {section} works')
+    page.locator('#gallery').scroll_into_view_if_needed()
+    page.wait_for_function("Array.from(document.querySelectorAll('#gallery img')).every(i=>i.complete&&i.naturalWidth>0)")
+    ck(page.locator('#gallery img').count()==3,f'{width} all gallery images loaded')
+   if name=='flyer.html':
+    qr=page.locator('a[href="https://setusvi.github.io/set-limo-vi/booking.html"] img')
+    ck(qr.count()==1 and qr.evaluate('(e)=>e.complete&&e.naturalWidth>0'),f'{width} flyer correct QR link and image')
+   if name in ('privacy.html','terms.html'):
+    ck(page.locator('nav a[href="index.html#book"]').inner_text()=='Reserve Now',f'{width} {name} booking nav correct')
+  page.close()
+ b.close()
+srv.shutdown()
+(reports/'navigation.json').write_text(json.dumps({'checks':checks,'passed':len(checks)},indent=2),encoding='utf-8')
+print('PASS',len(checks),'navigation, layout, gallery and QR checks')
+

@@ -15,7 +15,45 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  qa:
+    name: Website and reservation acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      SET_QA_OUTPUT: ${{ runner.temp }}/set-website-qa
+    steps:
+      - name: Checkout exact website release
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned Playwright and Chromium
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Website and rate regression
+        run: python .github/qa/regression.py
+      - name: Reservation time validation
+        run: python .github/qa/time_boundaries.py
+      - name: Review, policy links and mocked booking
+        run: python .github/qa/mock_booking.py
+      - name: Navigation, mobile layout, gallery and QR
+        run: python .github/qa/navigation.py
+      - name: Retain synthetic test reports
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: set-website-qa
+          path: ${{ runner.temp }}/set-website-qa
+          if-no-files-found: ignore
+          retention-days: 7
   deploy:
+    needs: qa
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -32,3 +70,4 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+

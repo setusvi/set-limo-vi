@@ -416,7 +416,7 @@
           </div>
           <div class="field-group">
             <label for="phone">Phone</label>
-            <input id="phone" name="phone" type="tel" placeholder="Enter phone number" inputmode="numeric" autocomplete="tel" maxlength="10" required />
+            <input id="phone" name="phone" type="tel" placeholder="(340) 555-0123" inputmode="tel" autocomplete="tel" required />
           </div>
         </div>
 
@@ -1046,11 +1046,11 @@
 
       function isReviewReady() {
         const routeStatus = hasBlockedRoute();
-        const phoneDigits = String(phoneField.value || '').replace(/[^0-9]/g, '');
+
 
         if (routeStatus.hasBlocked) return false;
         if (!isFilled(nameField)) return false;
-        if (phoneDigits.length !== 10) return false;
+        if (!validPhoneValue(phoneField.value)) return false;
         if (!isFilled(emailField) || !emailField.checkValidity()) return false;
         if (!isFilled(dateField)) return false;
         if (!isFilled(timeField)) return false;
@@ -1125,13 +1125,37 @@
         updateRouteDependentFields();
       }
 
-      function formatPhoneValue(value) {
-        const digits = String(value || '').replace(/[^0-9]/g, '').slice(0, 10);
-        if (digits.length === 10) {
-          return '(' + digits.slice(0, 3) + ') ' + digits.slice(3, 6) + '-' + digits.slice(6);
+        function formatPhoneValue(value) {
+          const raw = String(value || "").trim();
+          const digits = raw.replace(/[^0-9]/g, "");
+          if (!digits) return raw.startsWith("+") ? "+" : "";
+          const plus = raw.startsWith("+") || (digits.length > 10 && digits.startsWith("1"));
+          const northAmerican = !plus || digits.startsWith("1");
+          const body = plus && northAmerican ? digits.slice(1) : digits;
+          if (!northAmerican) return "+" + digits;
+          if (body.length > 10) return (plus ? "+" : "") + digits;
+          if (!body) return plus ? "+1" : "";
+          let display = "(" + body.slice(0,3);
+          if (body.length >= 3) display += ") ";
+          if (body.length > 3) display += body.slice(3,6);
+          if (body.length >= 6) display += "-";
+          if (body.length > 6) display += body.slice(6);
+          return (plus ? "+1 " : "") + display;
         }
-        return digits || '—';
-      }
+        function validPhoneValue(value) {
+          const digits = value.replace(/[^0-9]/g, "");
+          if (value.startsWith("+")) return digits.startsWith("1") ? digits.length === 11 : /^[2-9][0-9]{6,14}$/.test(digits);
+          return digits.length === 10;
+        }
+        function phoneCaret(formatted, digitsBefore) {
+          if (!digitsBefore) return formatted.startsWith("+") ? 1 : 0;
+          let n = 0;
+          for(let i=0;i<formatted.length;i++) if(/[0-9]/.test(formatted[i]) && ++n === digitsBefore) return i+1;
+          return formatted.length;
+        }
+        function updatePhoneValidity() {
+          phoneField.setCustomValidity(!phoneField.value || validPhoneValue(phoneField.value) ? "" : "Enter a 10-digit phone number or an international number starting with +.");
+        }
 
       function formatDateValue(value) {
         if (!value) return '—';
@@ -1320,11 +1344,30 @@
         });
       });
 
-      phoneField.addEventListener('input', function () {
-        phoneField.value = phoneField.value.replace(/[^0-9]/g, '').slice(0, 10);
-        hidePanels();
-        updateReviewActionVisibility();
-      });
+        phoneField.addEventListener("input", function () {
+          const raw = phoneField.value, caret = phoneField.selectionStart ?? raw.length;
+          const digitCount = raw.slice(0,caret).replace(/[^0-9]/g,"").length;
+          phoneField.value = formatPhoneValue(raw);
+          const next = caret===raw.length ? phoneField.value.length : phoneCaret(phoneField.value,digitCount);
+          phoneField.setSelectionRange(next,next);
+          updatePhoneValidity(); hidePanels(); updateReviewActionVisibility();
+        });
+        phoneField.addEventListener("beforeinput", function (event) {
+          const pos=phoneField.selectionStart, end=phoneField.selectionEnd, raw=phoneField.value;
+          if(pos==null||pos!==end||!["deleteContentBackward","deleteContentForward"].includes(event.inputType))return;
+          const backwards=event.inputType==="deleteContentBackward";
+          let i=backwards?pos-1:pos;
+          if(i<0||i>=raw.length||/[0-9+]/.test(raw[i]))return;
+          while(i>=0&&i<raw.length&&!/[0-9+]/.test(raw[i]))i+=backwards?-1:1;
+          if(i<0||i>=raw.length||raw[i]==="+")return;
+          event.preventDefault();
+          const prefix=raw.slice(0,i),digitsBefore=prefix.replace(/[^0-9]/g,"").length;
+          phoneField.value=formatPhoneValue(prefix+raw.slice(i+1));
+          const next=phoneCaret(phoneField.value,digitsBefore);phoneField.setSelectionRange(next,next);
+          updatePhoneValidity(); hidePanels(); updateReviewActionVisibility();
+          phoneField.dispatchEvent(new Event("change",{bubbles:true}));
+        });
+        phoneField.addEventListener("blur",updatePhoneValidity);
 
       reviewBtn.addEventListener('click', function () {
         updateRouteDependentFields();

@@ -42,7 +42,7 @@ with sync_playwright() as p:
   ck(page.locator('.hero-brand').inner_text().strip().upper()=='SUPERB',f'{width} original wordmark')
   ck(page.locator('.hero-descriptor').inner_text().strip().upper()=='EXECUTIVE TRANSPORTATION',f'{width} original subtitle')
   ck(page.locator('.hero-divider > span').count()==2 and page.locator('.hero-divider > i').count()==1,f'{width} original diamond with two lines')
-  brand=page.locator('.hero-brand').bounding_box(); descriptor=page.locator('.hero-descriptor').bounding_box(); divider=page.locator('.hero-divider').bounding_box()
+  brand,descriptor,divider=page.evaluate("() => ['.hero-brand','.hero-descriptor','.hero-divider'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return {y:r.top,height:r.height}})")
   ck(brand['y']+brand['height']<=descriptor['y'] and descriptor['y']+descriptor['height']<=divider['y'],f'{width} stacked geometry')
   ck(page.locator('.hero-title').evaluate('(e)=>e.scrollWidth<=e.clientWidth'),f'{width} no heading overflow')
   ck(page.locator('.hero-divider i').evaluate('(e)=>getComputedStyle(e).transform')!='none',f'{width} diamond rotation')

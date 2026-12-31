@@ -14,6 +14,14 @@ cases=[];future=(date.today()+timedelta(days=35)).isoformat()
 def ck(v,label):
  assert v,label
  cases.append(label)
+def phone_checks(page,width,entry):
+ label=f'{width} {entry}';ph=page.locator('#phone');ph.fill('');ph.press_sequentially('3405550123')
+ ck(ph.input_value()=='(340) 555-0123' and ph.evaluate('e=>e.checkValidity()'),label+' US phone formats while typing')
+ ph.press('Backspace');ck(ph.input_value()=='(340) 555-012' and not ph.evaluate('e=>e.checkValidity()'),label+' incomplete validation')
+ ph.fill('340555');ph.press('End');ph.press('Backspace');ck(ph.input_value()=='(340) 55',label+' removes preceding digit across dash')
+ ph.fill('+13405550123');ck(ph.input_value()=='+1 (340) 555-0123' and ph.evaluate('e=>e.checkValidity()'),label+' pasted country code')
+ ph.fill('+442079460958');ck(ph.input_value()=='+442079460958' and ph.evaluate('e=>e.checkValidity()'),label+' international number retained')
+ ph.fill('340555012345');ck(not ph.evaluate('e=>e.checkValidity()'),label+' excessive digits rejected')
 with sync_playwright() as w:
  b=launch(w)
  for width in (390,800,1280):
@@ -22,6 +30,7 @@ with sync_playwright() as w:
   page.context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') and r.request.method=='GET' else r.abort())
   dialogs=[];page.on('dialog',lambda d:(dialogs.append(d.message),d.accept()))
   page.goto(base+'/index.html')
+  phone_checks(page,width,'home')
   for k,v in {'#booking-date':future,'#full-name':'TEST ONLY','#phone':'2025550101','#email':'case@example.invalid'}.items():page.locator(k).fill(v)
   for k,v in {'#booking-time':'10:00','#service-type':'private-charter','#hours-requested':'6','#pickup':'red-hook','#dropoff':'red-hook','#number-of-passengers':'2'}.items():page.locator(k).select_option(v)
   page.locator('#submit-button').click()
@@ -41,9 +50,11 @@ with sync_playwright() as w:
   page.wait_for_function('window.__mockSends.length===2',timeout=7000)
   page.wait_for_function("document.getElementById('submit-button').textContent==='Review Reservation Request'")
   sends=page.evaluate('window.__mockSends')
+  ck(all(v['p']['phone']=='(202) 555-0101' for v in sends),f'{width} home exact formatted phone payload')
   ck(all(v['p']['manual_confirmation_required']=='Yes' and '$650 per private vehicle' in v['p']['pricing'] and v['p']['hours_requested']=='6 hours' for v in sends),f'{width} chauffeur mock payload preserves quote-only and rate')
   ck(any('confirm availability, pricing and reservation details' in d for d in dialogs),f'{width} request acknowledgment')
   page.goto(base+'/booking.html')
+  phone_checks(page,width,'flyer')
   for k,v in {'#name':'TEST ONLY','#phone':'2025550101','#email':'case@example.invalid','#date':future}.items():page.locator(k).fill(v)
   for k,v in {'#time':'10:00 AM','#pickup':'Red Hook Ferry Terminal','#dropoff':'The Ritz-Carlton, St. Thomas','#passengers':'2','#roundtrip':'no'}.items():page.locator(k).select_option(v)
   page.locator('#reviewBtn').click()
@@ -57,6 +68,7 @@ with sync_playwright() as w:
   page.locator('#submitBtn').click()
   page.locator('#successPanel').wait_for(state='visible')
   ck(page.evaluate('window.__mockSends.length')==1,f'{width} alternate one mock send')
+  ck(page.evaluate('window.__mockSends[0].p.phone')=='(202) 555-0101',f'{width} flyer exact formatted phone payload')
   ck(page.locator('#submitBtn').text_content()=='Send Reservation Request',f'{width} button restored')
   ck('confirm availability' in page.locator('.success-text').inner_text(),f'{width} success not confirmation')
   page.close()

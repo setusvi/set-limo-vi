@@ -100,8 +100,8 @@ with sync_playwright() as p:
   for service in ['private-charter','event','multi-day']:
    choose(page,'#service-type',service);hreview(page,f'{width} {service}');ck(page.locator('#hours-requested-row').is_visible()==(service!='multi-day'),f'{width} correct duration visibility {service}');ck(('$375' in guide.inner_text() if service=='private-charter' else 'Request for Quote' in guide.inner_text() and '$' not in guide.inner_text()),f'{width} inline quote {service}')
    ck('quote' in page.locator('#review-estimate-message').inner_text().lower(),f'{width} {service} quote text')
-   notice=page.locator('#service-agreement-note')
-   ck(notice.is_visible() and 'confirmed in writing' in notice.inner_text() and 'accept the quote' in notice.inner_text() and 'payment arrangements' in notice.inner_text() and 'service agreement' not in notice.inner_text(),f'{width} {service} confirmed booking wording')
+   ck(page.locator('#service-agreement-note').count()==0,f'{width} {service} redundant notice removed')
+   ck('not a confirmed reservation' in page.locator('#reservation-review').text_content() and page.locator('#review-policy-links a[href="terms.html"]').count()==1,f'{width} {service} confirmation and terms retained at review')
 
   choose(page,'#service-type','private-charter')
   ck(page.locator('#hours-requested').input_value()=='3',f'{width} chauffeur starts at 3')

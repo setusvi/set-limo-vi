@@ -35,8 +35,14 @@ with sync_playwright() as p:
     page.wait_for_function("Array.from(document.querySelectorAll('#gallery img')).every(i=>i.complete&&i.naturalWidth>0)")
     ck(page.locator('#gallery img').count()==3,f'{width} all gallery images loaded')
    if name=='flyer.html':
-    qr=page.locator('a[href="https://setusvi.github.io/set-limo-vi/booking.html"] img')
+    qr=page.locator('a[href="https://setusvi.github.io/set-limo-vi/#book"] img')
     ck(qr.count()==1 and qr.evaluate('(e)=>e.complete&&e.naturalWidth>0'),f'{width} flyer correct QR link and image')
+    ck(qr.evaluate('(e)=>!e.closest("a").target||e.closest("a").target==="_self"'),f'{width} flyer tap stays in same tab')
+    # The exact verified canonical public link is mapped to the local checkout for isolated testing.
+    page.route('https://setusvi.github.io/set-limo-vi/',lambda r:r.fulfill(status=302,headers={'Location':base+'/index.html#book'},body=''))
+    qr.click()
+    page.wait_for_url('**/index.html#book')
+    ck(len(page.context.pages)==1 and page.locator('form#booking-form').count()==1,f'{width} flyer tap reaches actual booking form in original tab')
    if name in ('privacy.html','terms.html'):
     ck(page.locator('nav a[href="index.html#book"]').inner_text()=='Reserve Now',f'{width} {name} booking nav correct')
   page.close()

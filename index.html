@@ -504,6 +504,58 @@
       margin: 0 auto;
     }
 
+    /* A styled native menu where supported; other browsers keep their accessible native picker. */
+    @supports (appearance: base-select) and selector(select::picker(select)) {
+      #service-type, #service-type::picker(select) {
+        appearance: base-select;
+      }
+      .service-select-wrap::after {
+        display: none;
+      }
+      #service-type {
+        min-height: 30px;
+        padding: 4px 0;
+        gap: 10px;
+      }
+      #service-type::picker-icon {
+        color: var(--bronze-light);
+      }
+      #service-type::picker(select) {
+        margin: 8px 0 0;
+        padding: 5px;
+        background: #181818;
+        border: 1px solid var(--line-field);
+        border-radius: 10px;
+        box-shadow: 0 12px 28px rgba(0,0,0,.45);
+      }
+      #service-type option {
+        min-height: 42px;
+        padding: 10px 12px;
+        border-radius: 6px;
+        white-space: normal;
+        line-height: 1.35;
+      }
+      #service-type option[value=""] {
+        display: none;
+      }
+      #service-type option:hover, #service-type option:focus-visible {
+        background: rgba(var(--bronze-rgb), 0.13);
+        color: var(--text-bright);
+      }
+      #service-type option::checkmark {
+        color: var(--bronze-light);
+      }
+    }
+
+    #service-price-guidance:not([hidden]),
+    #service-agreement-note:not([hidden]) {
+      margin: 10px 0 0;
+      padding-top: 9px;
+      border-top: 1px solid var(--line);
+      text-align: left;
+      line-height: 1.55;
+    }
+
     .field-inline {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
@@ -574,9 +626,15 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Keep the native exact-minute picker, but match the site's date field. */
+    .time-field input[type="time"]:invalid:not(:focus)::-webkit-datetime-edit {
+      opacity: 0;
+    }
+
     .time-field input[type="time"]::-webkit-calendar-picker-indicator {
       cursor: pointer;
-      opacity: 0.85;
+      opacity: 0.95;
+      filter: brightness(0) saturate(100%) invert(74%) sepia(26%) saturate(685%) hue-rotate(355deg) brightness(91%) contrast(89%);
     }
 
     .date-field input[type="date"] {
@@ -1135,7 +1193,7 @@
         </div>
 
         <div class="form-row field-card time-field">
-          <label for="booking-time">Pickup Time (St. Thomas)</label>
+          <label for="booking-time">Pickup Time</label>
           <input type="time" id="booking-time" name="booking-time" step="60" required />
         </div>
 
@@ -1268,7 +1326,7 @@
               <input type="date" id="return-date" name="return-date" />
             </div>
             <div class="time-field">
-              <label for="return-time">Return Time (St. Thomas)</label>
+              <label for="return-time">Return Time</label>
               <input type="time" id="return-time" name="return-time" step="60" />
             </div>
           </div>

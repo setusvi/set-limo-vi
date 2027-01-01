@@ -504,6 +504,10 @@
       margin: 0 auto;
     }
 
+    .service-type-row.with-hours {
+      max-width: none;
+    }
+
     /* A styled native menu where supported; other browsers keep their accessible native picker. */
     @supports (appearance: base-select) and selector(select::picker(select)) {
       #service-type, #service-type::picker(select) {
@@ -1725,6 +1729,7 @@
         }
 
         function enforceHoursRule() {
+          serviceType.closest('.service-type-row').classList.toggle('with-hours', ['private-charter', 'event'].includes(serviceType.value));
           const stJohnTrip = isStJohnRoute(pickup.value, dropoff.value);
 
           if (!serviceType.value) {

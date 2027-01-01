@@ -27,6 +27,7 @@ with sync_playwright() as p:
     page.wait_for_load_state()
     ck(page.locator('form#booking-form').count()==1,f'{width} QR routes to canonical form')
    ck(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'{width} {name} fits screen')
+   ck(page.locator('a[href="tel:+13406428686"]').count()==1 and page.locator('a[href="mailto:setlimovi@gmail.com"]').count()==1,f'{width} {name} international phone and email links')
    if name=='index.html':
     for section in ('services','gallery','book','home'):
      page.locator('nav a[href="#'+section+'"]').click()
@@ -74,7 +75,7 @@ with sync_playwright() as p:
     # Exercise both distinct flyer destinations and retain the original van bytes.
     page.goto(base+'/flyer.html')
     ck(page.locator('.qr-caption').inner_text()=='Scan / Click to Book',f'{width} concise flyer QR instruction')
-    ck(page.locator('a[href="tel:13406428686"]').count()==1 and page.locator('a[href="mailto:setlimovi@gmail.com"]').count()==1,f'{width} contact fallbacks retained')
+    ck(page.locator('a[href="tel:+13406428686"]').count()==1 and page.locator('a[href="mailto:setlimovi@gmail.com"]').count()==1,f'{width} contact fallbacks retained')
     ck(page.locator('.hero-photo img').evaluate_all('(a)=>a.length===2&&a.every(i=>i.complete&&i.naturalWidth===1536&&i.naturalHeight===1024)'),f'{width} original van and clipped plate assets loaded')
     ck(page.locator('.plate-overlay').evaluate('(e)=>e.getBoundingClientRect().width===e.previousElementSibling.getBoundingClientRect().width&&e.getBoundingClientRect().height===e.previousElementSibling.getBoundingClientRect().height&&getComputedStyle(e).backgroundColor==="rgba(0, 0, 0, 0)"'),f'{width} plate aligns with original image')
     website=page.locator('a.website-link[href="https://setusvi.github.io/set-limo-vi/"]')
@@ -87,6 +88,11 @@ with sync_playwright() as p:
     ck(len(page.context.pages)==1 and page.locator('#home').is_visible(),f'{width} separate homepage link reaches home in original tab')
    if name in ('privacy.html','terms.html'):
     ck(page.locator('nav a[href="index.html#book"]').inner_text()=='Reserve Now',f'{width} {name} booking nav correct')
+    body=page.locator('main').inner_text()
+    ck(('Groups of seven or more require an additional vehicle' in body and 'GitHub Pages for website hosting' in body and 'at least 24 hours' in body and 'Flight cancellations' in body) if name=='terms.html' else ('Luggage details' in body and 'confirmed transportation provider' in body and 'GitHub Pages for website hosting' in body and 'PayPal handles card entry' in body),f'{width} {name} policy matches actual service and providers')
+    page.locator('nav a[href="index.html#book"]').click()
+    page.wait_for_url('**/index.html#book')
+    ck(page.locator('#booking-form').is_visible(),f'{width} {name} returns to actual booking form')
   page.close()
  b.close()
 srv.shutdown()

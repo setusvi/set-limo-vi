@@ -35,6 +35,11 @@ with sync_playwright() as p:
     page.locator('#gallery').scroll_into_view_if_needed()
     page.wait_for_function("Array.from(document.querySelectorAll('#gallery img')).every(i=>i.complete&&i.naturalWidth>0)")
     ck(page.locator('#gallery img').count()==3,f'{width} all gallery images loaded')
+    exterior=page.locator('.gallery-exterior-frame .gallery-exterior')
+    ck(exterior.count()==1 and exterior.evaluate('(e)=>e.complete&&e.naturalWidth===1536&&getComputedStyle(e).objectFit==="contain"'),f'{width} original gallery exterior retained')
+    frame=page.locator('.gallery-exterior-frame')
+    ck(frame.evaluate('(e)=>{const s=getComputedStyle(e,"::after"), i=e.querySelector("img"), r=i.getBoundingClientRect(), f=e.getBoundingClientRect();return s.backgroundImage.includes("van1-plate-overlay.svg")&&s.backgroundSize==="contain"&&s.top==="19px"&&s.right==="19px"&&s.bottom==="19px"&&s.left==="19px"&&Math.abs(r.width-f.width)<1&&Math.abs(r.height-f.height)<1}'),f'{width} gallery shares aligned SUPERB plate')
+    ck(page.evaluate('async()=>{const i=new Image();i.src="png/van1-plate-overlay.svg";await i.decode();return i.naturalWidth===1536&&i.naturalHeight===1024}'),f'{width} gallery plate asset is loadable')
    if name=='flyer.html':
     qr=page.locator('a[href="https://setusvi.github.io/set-limo-vi/#book"] img')
     ck(qr.count()==1 and qr.evaluate('(e)=>e.complete&&e.naturalWidth>0'),f'{width} flyer correct QR link and image')

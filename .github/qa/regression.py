@@ -58,7 +58,9 @@ with sync_playwright() as p:
   ck(page.locator('#book h2').inner_text()=='Reservation Request' and page.locator('#submit-button').inner_text()=='Review Reservation Request',f'{width} clear request action')
   ck(not page.locator('#service-price-guidance').is_visible(),f'{width} blank choice hides guidance')
   home_locations=page.locator('#pickup option').evaluate_all('(els)=>els.filter(e=>e.value).map(e=>e.textContent)');ck(len(home_locations)==26 and home_locations==page.locator('#dropoff option').evaluate_all('(els)=>els.filter(e=>e.value).map(e=>e.textContent)'),f'{width} unified home route list')
+  ck(page.locator('#round-trip').is_visible() and page.locator('#round-trip').is_disabled() and page.locator('#extra-stop').is_visible(),f'{width} both route controls visible before service selection')
   choose(page,'#service-type','transfer')
+  ck(page.locator('#round-trip').is_visible() and page.locator('#round-trip').is_enabled() and page.locator('#extra-stop').is_visible(),f'{width} both route controls active for transfers')
   ck(page.locator('#passenger-capacity-help').count()==0,f'{width} no loose passenger text')
   ck(page.locator('#number-of-passengers').input_value()=='' and page.locator('#number-of-passengers option').first.inner_text()=='' and page.locator('#number-of-passengers option').first.get_attribute('hidden') is not None,f'{width} empty passenger selector')
   ck(not page.locator('#number-of-passengers').evaluate('(e)=>e.validity.valid'),f'{width} selection remains required')
@@ -70,9 +72,11 @@ with sync_playwright() as p:
   ck(not page.locator('#hours-requested-row').is_visible() and page.locator('#hours-requested').input_value()=='2',f'{width} transfer duration hidden with internal value')
   ck(not page.locator('#service-agreement-note').is_visible(),f'{width} transfer no extra agreement')
   guide=page.locator('#service-price-guidance')
-  ck(guide.is_visible() and all(price in guide.inner_text() for price in ['$150 / $275','$175 / $325','$200 / $375']),f'{width} immediate complete airport tier guidance')
+  ck(not guide.is_visible() and not page.locator('#price-breakdown').is_visible(),f'{width} service choice stays clean until passenger selection')
+  ck(page.evaluate("document.querySelector('#number-of-passengers').closest('.form-row').nextElementSibling.id==='price-breakdown'"),f'{width} fare immediately follows passenger selection')
   for pax,ow,rt in [(1,150,275),(2,175,325),(3,175,325),(4,175,325),(5,200,375),(6,200,375)]:
    choose(page,'#number-of-passengers',str(pax));ck(f'{chr(36)}{ow} one-way / {chr(36)}{rt} round trip per vehicle' in guide.inner_text(),f'{width} immediate selected tier {pax}')
+   ck(guide.is_visible() and page.locator('#price-breakdown').is_visible(),f'{width} selected tier displayed in passenger fare card {pax}')
   hreview(page,f'{width} incomplete')
   choose(page,'#pickup','cyril-e-king-airport');choose(page,'#dropoff','red-hook')
   for i in range(1,7):

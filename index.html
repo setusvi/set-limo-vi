@@ -1837,7 +1837,7 @@
           if (!serviceType.value) {
             servicePriceGuidance.textContent = "";
           } else if (isOverflow()) {
-            servicePriceGuidance.textContent = "Custom quote";
+            servicePriceGuidance.textContent = "We’ll confirm the additional vehicle arrangement and send your custom quote.";
           } else if (result.kind === "estimate") {
             servicePriceGuidance.textContent = "Estimated trip fare: $" + result.total + (result.roundTripDiscount ? " (includes $" + result.roundTripDiscount + " round-trip savings)" : "") + ". Final terms confirmed by SET.";
           } else if (result.kind === "pending" && serviceType.value === "transfer") {

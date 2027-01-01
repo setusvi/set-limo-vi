@@ -547,7 +547,6 @@
       }
     }
 
-    #service-price-guidance:not([hidden]),
     #service-agreement-note:not([hidden]) {
       margin: 10px 0 0;
       padding-top: 9px;
@@ -740,6 +739,17 @@
       margin: 0 auto;
     }
 
+    .route-options-grid.single-option {
+      display: flex;
+      justify-content: center;
+    }
+    .route-options-grid.single-option .route-option-row {
+      max-width: 253px;
+    }
+    .round-trip-row:has(input:disabled) {
+      opacity: 0.55;
+    }
+
     .route-option-row,
     .round-trip-row {
       display: flex;
@@ -801,21 +811,54 @@
 
     #price-breakdown {
       width: 100%;
-      max-width: 560px;
-      margin: 0 auto;
-      padding: 8px 0 0;
-      background: transparent;
+      min-width: 0;
+      margin: 0;
+      padding: 10px 12px 11px;
+      background: var(--field);
+      border: 1px solid var(--line-field);
+      border-radius: 10px;
+      align-self: stretch;
+    }
+
+    .fare-card-label {
+      margin: 0 0 4px;
+      color: var(--bronze);
+      font-size: 0.72em;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0 !important;
+    }
+
+    #price-breakdown .estimate-total {
+      margin: 2px 0 0;
+      padding: 6px 0 0;
       border: 0;
-      border-top: 1px solid var(--line-soft);
-      border-radius: 0;
+      align-items: center;
+    }
+
+    #price-breakdown #total-price {
+      color: var(--bronze-light);
+      font-size: 1.25em;
     }
 
     #price-breakdown p {
-      margin: 0 0 14px;
+      margin: 7px 0 0;
       color: var(--text-bright);
-      font-size: 1.08em;
-      text-align: center;
-      letter-spacing: 0.02em;
+      font-size: 0.88em;
+      text-align: left;
+      line-height: 1.45;
     }
 
     .estimate-row {
@@ -859,9 +902,7 @@
       text-align: center;
     }
 
-    #price-breakdown + .form-row.full {
-      margin-top: -8px;
-    }
+
 
     #submit-button {
       display: block;
@@ -1215,7 +1256,6 @@
               </select>
             </div>
           </div>
-          <p id="service-price-guidance" class="estimate-confirmation" role="status" aria-live="polite" hidden></p>
           <p id="service-agreement-note" class="estimate-confirmation" hidden>We will confirm availability and send your quote. Your reservation is confirmed in writing after you accept the quote and complete any required payment arrangements.</p>
         </div>
 
@@ -1369,14 +1409,9 @@
           <div id="passenger-warning" role="status" aria-live="polite"></div>
         </div>
 
-        <div class="form-row full field-card">
-          <label for="special-requests">Ride Details</label>
-          <textarea id="special-requests" name="special-requests" rows="3"></textarea>
-        </div>
-
-        <div id="service-estimate-label" class="form-section-label" style="display: none;">Estimated Rate</div>
-
-        <div id="price-breakdown" class="form-row full" style="display: none;">
+        <div id="price-breakdown" class="form-row field-card fare-card" style="display: none;">
+          <div id="service-estimate-label" class="fare-card-label" style="display: none;">Estimated Rate</div>
+          <p id="service-price-guidance" class="visually-hidden" role="status" aria-live="polite" hidden></p>
           <div id="base-rate-row" class="estimate-row">
             <span>Base transfer rate</span>
             <span>$<span id="breakdown-base"></span></span>
@@ -1405,6 +1440,11 @@
           <div class="estimate-confirmation">Final terms are confirmed before service.</div>
           <div id="st-john-estimate-note" class="estimate-note">St. John-connected trips require a coordinated quote.</div>
           <div id="extra-stop-estimate-note" class="estimate-note">Extra stop requested. Extra stops may affect the final rate.</div>
+        </div>
+
+        <div class="form-row full field-card">
+          <label for="special-requests">Ride Details</label>
+          <textarea id="special-requests" name="special-requests" rows="3"></textarea>
         </div>
 
         <div class="form-section-label">Contact Details</div>
@@ -1598,7 +1638,9 @@
           const needed=serviceType.value==="transfer"&&roundTrip.checked&&dropoff.value===AIRPORT_VALUE;
           returnFlight.parentElement.hidden=!needed;returnFlight.parentElement.style.display=needed?"block":"none";returnFlight.disabled=!needed;returnFlight.required=needed;if(!needed)returnFlight.value="";
           const row=roundTrip.closest(".round-trip-row");
-          row.style.display=serviceType.value==="transfer"?"":"none";
+          row.style.display=!serviceType.value||serviceType.value==="transfer"?"":"none";
+          roundTrip.disabled=serviceType.value!=="transfer";
+          row.parentElement.classList.toggle("single-option",Boolean(serviceType.value)&&serviceType.value!=="transfer");
           if(serviceType.value!=="transfer"){roundTrip.checked=false;returnTripSection.style.display="none";returnDate.required=false;returnTime.required=false;returnDate.value="";returnTime.value="";}
         }
         let submitting = false;
@@ -1772,12 +1814,12 @@
         }
 
         function updatePrice() {
-          const show=Boolean(serviceType.value)&&Number(numPassengers.value)<=MAX_PASSENGERS;
+          const show=Boolean(serviceType.value)&&partyCount()>0;
           serviceEstimateLabel.style.display=show?"block":"none";
           priceBreakdown.style.display=show?"block":"none";
           const result=currentPricing();
           // Guidance uses the same public price policy, never a separate customer fare.
-          servicePriceGuidance.hidden = !serviceType.value;
+          servicePriceGuidance.hidden = !show;
           if (!serviceType.value) {
             servicePriceGuidance.textContent = "";
           } else if (result.kind === "estimate") {
@@ -1787,15 +1829,17 @@
           } else {
             servicePriceGuidance.textContent = (result.reason || "Request for Quote.").replace("Request for Quote / Owner Review.", "Request for Quote.");
           }
-          const numeric=show&&result.kind==="estimate";
-          baseRateRow.style.display=numeric?"flex":"none";
+          const numeric=show&&partyCount()<=MAX_PASSENGERS&&result.kind==="estimate";
+          servicePriceGuidance.classList.toggle("visually-hidden",numeric);
+          priceBreakdown.querySelector(":scope > .estimate-confirmation").style.display=numeric?"block":"none";
+          baseRateRow.style.display=numeric&&result.roundMultiplier>1?"flex":"none";
           estimateTotalRow.style.display=numeric?"flex":"none";
           stJohnAdjustmentRow.style.display="none";
           passengerAdjustmentRow.style.display="none";
           roundTripAdjustmentRow.style.display=numeric&&result.roundMultiplier>1?"flex":"none";
           roundTripDiscountRow.style.display=numeric&&result.roundTripDiscount>0?"flex":"none";
           roundTripDiscountEl.textContent=numeric&&result.roundTripDiscount>0?String(result.roundTripDiscount):"";
-          reviewEstimateMessage.style.display=show&&!numeric?"block":"none";
+          reviewEstimateMessage.style.display="none";
           reviewEstimateMessage.textContent=result.reason||"";
           breakdownBase.textContent=numeric?String(result.baseRate):"";
           totalPriceEl.textContent=numeric?String(result.total):"";

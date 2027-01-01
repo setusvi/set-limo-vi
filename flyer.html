@@ -40,6 +40,9 @@
       padding-top: 8px;
     }
 
+    .hero-photo { position: relative; }
+    .hero-photo .plate-overlay { position: absolute; inset: 0; background: transparent; pointer-events: none; }
+
     .hero-content {
       padding: 16px 24px 6px;
     }
@@ -100,7 +103,7 @@
 
     .contact p {
       margin: 10px 0;
-      font-size: 1.06em;
+      font-size: 1.14em;
     }
 
     .contact a {
@@ -121,6 +124,9 @@
     .contact .label {
       color: #fff;
     }
+
+    .website-link { max-width: 100%; }
+    .website-link .label { min-width: 0; overflow-wrap: anywhere; }
 
     @media (max-width: 480px) {
       .hero img {
@@ -153,7 +159,7 @@
       }
 
       .contact p {
-        font-size: 1em;
+        font-size: 1.06em;
       }
 
       .qr img {
@@ -165,7 +171,7 @@
 <body>
   <div class="flyer">
     <div class="hero">
-      <img src="png/van1.png" alt="Luxury Van" />
+      <div class="hero-photo"><img src="png/van1.png" alt="Luxury Van" /><img class="plate-overlay" src="png/van1-plate-overlay.svg" alt="" aria-hidden="true" /></div>
       <div class="hero-content">
         <h1>Superb Executive Transportation</h1>
         <p class="service-line">Luxury Private Transportation</p>
@@ -175,7 +181,7 @@
     </div>
 
     <div class="contact">
-      <div class="qr-caption">Scan or Click to Start Your Booking</div>
+      <div class="qr-caption">Scan / Click to Book</div>
 
       <div class="qr">
         <a href="https://setusvi.github.io/set-limo-vi/#book">
@@ -198,6 +204,15 @@
             <path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 3.24-7.4 5.55a1 1 0 0 1-1.2 0L4 7.24V6l8 6 8-6v1.24Z"/>
           </svg>
           <span class="label">setlimovi@gmail.com</span>
+        </a>
+      </p>
+
+      <p>
+        <a class="website-link" href="https://setusvi.github.io/set-limo-vi/">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+          </svg>
+          <span class="label">setusvi.github.io/set-limo-vi</span>
         </a>
       </p>
     </div>

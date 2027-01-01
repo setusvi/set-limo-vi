@@ -14,6 +14,7 @@ def ck(ok,label):
  checks.append(label)
 # This exact QR was independently decoded from the public flyer.
 ck(hashlib.sha256((root/'png/qr-booking.png').read_bytes()).hexdigest()=='f2377189de9029b972bee08aa9d033e2a7254c3d4a1587ac48624d6ee75c5190','QR matches verified canonical booking image; changes require re-decoding')
+ck(hashlib.sha256((root/'png/van1.png').read_bytes()).hexdigest()=='bb7c36a48bfd1fe70593b3e86035052dcd34aabe24f657df2c2c8bd02d59df91','Original van photo is byte-for-byte unchanged')
 with sync_playwright() as p:
  b=launch(p)
  for width in [320,390,800,1280]:
@@ -43,6 +44,20 @@ with sync_playwright() as p:
     qr.click()
     page.wait_for_url('**/index.html#book')
     ck(len(page.context.pages)==1 and page.locator('form#booking-form').count()==1,f'{width} flyer tap reaches actual booking form in original tab')
+    # Exercise both distinct flyer destinations and retain the original van bytes.
+    page.goto(base+'/flyer.html')
+    ck(page.locator('.qr-caption').inner_text()=='Scan / Click to Book',f'{width} concise flyer QR instruction')
+    ck(page.locator('a[href="tel:13406428686"]').count()==1 and page.locator('a[href="mailto:setlimovi@gmail.com"]').count()==1,f'{width} contact fallbacks retained')
+    ck(page.locator('.hero-photo img').evaluate_all('(a)=>a.length===2&&a.every(i=>i.complete&&i.naturalWidth===1536&&i.naturalHeight===1024)'),f'{width} original van and clipped plate assets loaded')
+    ck(page.locator('.plate-overlay').evaluate('(e)=>e.getBoundingClientRect().width===e.previousElementSibling.getBoundingClientRect().width&&e.getBoundingClientRect().height===e.previousElementSibling.getBoundingClientRect().height&&getComputedStyle(e).backgroundColor==="rgba(0, 0, 0, 0)"'),f'{width} plate aligns with original image')
+    website=page.locator('a.website-link[href="https://setusvi.github.io/set-limo-vi/"]')
+    ck(website.count()==1 and website.inner_text().strip()=='setusvi.github.io/set-limo-vi',f'{width} full public website address displayed')
+    ck(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'{width} revised flyer fits screen')
+    page.unroute('https://setusvi.github.io/set-limo-vi/')
+    page.route('https://setusvi.github.io/set-limo-vi/',lambda r:r.fulfill(status=302,headers={'Location':base+'/index.html'},body=''))
+    website.click()
+    page.wait_for_url(base+'/index.html')
+    ck(len(page.context.pages)==1 and page.locator('#home').is_visible(),f'{width} separate homepage link reaches home in original tab')
    if name in ('privacy.html','terms.html'):
     ck(page.locator('nav a[href="index.html#book"]').inner_text()=='Reserve Now',f'{width} {name} booking nav correct')
   page.close()

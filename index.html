@@ -1629,6 +1629,7 @@
         const flightNumber = getRequiredElement("flight-number");
         const luggagePieces = getRequiredElement("luggage-pieces");
         const specialRequests = getRequiredElement("special-requests");
+        const specialRequestsLabel = form.querySelector('label[for="special-requests"]');
         const extraStop = getRequiredElement("extra-stop");
         const extraStopSection = getRequiredElement("extra-stop-section");
         const stopDetails = getRequiredElement("stop-details");
@@ -1800,9 +1801,12 @@
           extraStopEstimateNote.style.display = extraStop.checked ? "block" : "none";
 
           const extendedChauffeur = serviceType.value === "private-charter" && hoursRequested.value === "9+";
-          specialRequests.required = customLocation || extendedChauffeur;
-          specialRequests.placeholder = extendedChauffeur ? "Enter requested total hours, planned stops, and any custom locations." : customLocation ? "Enter the hotel, villa, residence, or custom address." : (serviceType.value === "multi-day" ? "Add your service dates, start and end times each day, and any planned stops." : "");
-          specialRequests.setCustomValidity((customLocation || extendedChauffeur) && !specialRequests.value.trim() ? (extendedChauffeur ? "Enter the requested hours and itinerary." : "Enter the hotel, villa, residence, or custom address.") : "");
+          const multiDay = serviceType.value === "multi-day";
+          const itineraryPrompt = "Service dates, daily start/end times, and planned stops.";
+          specialRequestsLabel.textContent = multiDay ? "Itinerary (required)" : "Ride Details";
+          specialRequests.required = customLocation || extendedChauffeur || multiDay;
+          specialRequests.placeholder = multiDay ? itineraryPrompt + (customLocation ? " Include custom addresses." : "") : extendedChauffeur ? "Enter requested total hours, planned stops, and any custom locations." : customLocation ? "Enter the hotel, villa, residence, or custom address." : "";
+          specialRequests.setCustomValidity(specialRequests.required && !specialRequests.value.trim() ? (multiDay ? "Enter your service dates and daily start/end times." : extendedChauffeur ? "Enter the requested hours and itinerary." : "Enter the hotel, villa, residence, or custom address.") : "");
 
           extraStopSection.style.display = extraStop.checked ? "block" : "none";
           stopDetails.required = extraStop.checked;
@@ -2049,7 +2053,7 @@
           if (serviceType.value==="private-charter" || serviceType.value==="event") rows.push(["Reserved time",params.hours_requested]);
           if (roundTrip.checked) rows.push(["Return",params.return_date+" at "+params.return_time+" | "+params.return_pickup+" to "+params.return_dropoff]);
           if (params.flight_number!=="Not provided.") rows.push(["Flight",params.flight_number]);
-          rows.push(["Luggage",params.luggage_pieces],["Ride details",params.details]);
+          rows.push(["Luggage",params.luggage_pieces],[serviceType.value==="multi-day"?"Itinerary":"Ride details",params.details]);
           if(extraStop.checked) rows.push(["Extra stop",params.stop_details]);
           if(returnFlight.value)rows.push(["Return arriving flight",returnFlight.value]);
           rows.push(["Pricing",params.pricing]);

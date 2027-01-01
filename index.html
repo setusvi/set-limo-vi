@@ -820,6 +820,21 @@
       align-self: stretch;
     }
 
+    #overflow-count-row:not([hidden]) {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+    #overflow-count-row label {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--bronze);
+      font-size: 0.72em;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
     .fare-card-label {
       margin: 0 0 4px;
       color: var(--bronze);
@@ -1409,7 +1424,7 @@
             <option value="6">6</option>
             <option value="7">7+ (additional vehicle required)</option>
           </select>
-          <div id="overflow-count-row" hidden><label for="overflow-count">Exact passenger count</label><input type="number" id="overflow-count" name="overflow-count" min="7" max="100" step="1" inputmode="numeric" disabled /></div>
+          <div id="overflow-count-row" hidden><label for="overflow-count">Total passengers</label><input aria-describedby="passenger-warning" type="number" id="overflow-count" name="overflow-count" min="7" max="100" step="1" inputmode="numeric" disabled /></div>
           <div id="passenger-warning" role="status" aria-live="polite"></div>
         </div>
 
@@ -1777,15 +1792,11 @@
           const sameRoute = Boolean(serviceType.value === "transfer" && pickup.value && dropoff.value && pickup.value === dropoff.value);
           const customLocation = requiresAdditionalInstructions(pickup.value, dropoff.value);
 
-          if (passengerCount > MAX_PASSENGERS) {
-            passengerWarning.textContent = "Additional vehicle required. Enter your exact passenger count to request a coordinated quote.";
-            passengerWarning.classList.add("show");
-            numPassengers.setCustomValidity("");
-          } else {
-            passengerWarning.textContent = "";
-            passengerWarning.classList.remove("show");
-            numPassengers.setCustomValidity("");
-          }
+          // The 7+ choice already explains the additional vehicle. Only show a validation error when needed.
+          const invalidCount=isOverflow()&&overflowCount.value!==""&&!validOverflow();
+          passengerWarning.textContent=invalidCount?"Enter 7 to 100 passengers.":"";
+          passengerWarning.classList.toggle("show",invalidCount);
+          numPassengers.setCustomValidity("");
 
           stJohnNotice.classList.toggle("show", stJohnTrip);
           routeWarning.classList.toggle("show", sameRoute);
@@ -1820,10 +1831,13 @@
           serviceEstimateLabel.style.display=show?"block":"none";
           priceBreakdown.style.display=show?"block":"none";
           const result=currentPricing();
+          serviceEstimateLabel.textContent=isOverflow()?"Pricing":"Estimated Rate";
           // Guidance uses the same public price policy, never a separate customer fare.
           servicePriceGuidance.hidden = !show;
           if (!serviceType.value) {
             servicePriceGuidance.textContent = "";
+          } else if (isOverflow()) {
+            servicePriceGuidance.textContent = "Custom quote";
           } else if (result.kind === "estimate") {
             servicePriceGuidance.textContent = "Estimated trip fare: $" + result.total + (result.roundTripDiscount ? " (includes $" + result.roundTripDiscount + " round-trip savings)" : "") + ". Final terms confirmed by SET.";
           } else if (result.kind === "pending" && serviceType.value === "transfer") {

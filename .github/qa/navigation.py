@@ -55,6 +55,10 @@ with sync_playwright() as p:
     page.locator('#round-trip').uncheck()
     svc.select_option('private-charter')
     ck(not page.locator('#round-trip').is_visible() and page.locator('#hours-requested').is_visible(),f'{width} chauffeur retains duration and hides return')
+    for service in ('private-charter','event','multi-day','transfer'):
+     svc.select_option(service)
+     ck(page.locator('#service-agreement-note').count()==0 and not page.get_by_text('We will confirm availability and send your quote.',exact=False).count(),f'{width} {service} redundant availability notice absent')
+    ck(page.locator('#round-trip').is_visible() and page.locator('#extra-stop').is_visible(),f'{width} transfer controls restored after service switches')
     page.locator('#gallery').scroll_into_view_if_needed()
     page.wait_for_function("Array.from(document.querySelectorAll('#gallery img')).every(i=>i.complete&&i.naturalWidth>0)")
     ck(page.locator('#gallery img').count()==3,f'{width} all gallery images loaded')

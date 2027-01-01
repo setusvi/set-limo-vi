@@ -75,13 +75,13 @@ with sync_playwright() as p:
   ck(not guide.is_visible() and not page.locator('#price-breakdown').is_visible(),f'{width} service choice stays clean until passenger selection')
   ck(page.evaluate("document.querySelector('#number-of-passengers').closest('.form-row').nextElementSibling.id==='price-breakdown'"),f'{width} fare immediately follows passenger selection')
   for pax,ow,rt in [(1,150,275),(2,175,325),(3,175,325),(4,175,325),(5,200,375),(6,200,375)]:
-   choose(page,'#number-of-passengers',str(pax));ck(guide.inner_text().strip()==f'{chr(36)}{ow} one way / {chr(36)}{rt} round trip\nSave {chr(36)}{ow*2-rt}',f'{width} concise selected tier {pax}')
+   choose(page,'#number-of-passengers',str(pax));ck(guide.inner_text().strip()==f'{chr(36)}{ow} one way',f'{width} default one-way fare only {pax}')
    ck(guide.is_visible() and page.locator('#price-breakdown').is_visible(),f'{width} selected tier displayed in passenger fare card {pax}')
   check_box(page,'#round-trip',True)
   for pax,rt in [(1,275),(2,325),(3,325),(4,325),(5,375),(6,375)]:
    choose(page,'#number-of-passengers',str(pax));ck(guide.inner_text().strip()==f'{chr(36)}{rt} round trip\nSave {chr(36)}25',f'{width} selected round trip only {pax}')
   check_box(page,'#round-trip',False)
-  ck(guide.inner_text().strip()=='$200 one way / $375 round trip\nSave $25',f'{width} uncheck restores both fares')
+  ck(guide.inner_text().strip()=='$200 one way' and not page.locator('#return-trip-section').is_visible(),f'{width} uncheck restores only one-way price and hides return')
   hreview(page,f'{width} incomplete')
   choose(page,'#pickup','cyril-e-king-airport');choose(page,'#dropoff','red-hook')
   for i in range(1,7):

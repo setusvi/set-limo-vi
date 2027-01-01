@@ -351,6 +351,33 @@
         radial-gradient(circle at center, rgba(var(--bronze-rgb), 0.16), rgba(10, 10, 10, 0.86) 58%, var(--black-soft) 100%);
     }
 
+    .gallery-exterior-frame {
+      position: relative;
+      min-width: 0;
+      height: 260px;
+      transition: transform 0.3s ease;
+    }
+
+    .gallery-exterior-frame .gallery-exterior {
+      display: block;
+    }
+
+    .gallery-exterior-frame::after {
+      content: "";
+      position: absolute;
+      inset: 19px;
+      background: url("png/van1-plate-overlay.svg") center / contain no-repeat;
+      pointer-events: none;
+    }
+
+    .gallery-exterior-frame:hover {
+      transform: translateY(-3px);
+    }
+
+    .gallery-exterior-frame .gallery-exterior:hover {
+      transform: none;
+    }
+
     .gallery img:hover {
       transform: translateY(-3px);
       box-shadow: 0 16px 34px rgba(0, 0, 0, 0.34);
@@ -1089,7 +1116,9 @@
     <div class="gallery">
       <img src="png/luxury-int.png" alt="Interior of luxury van" />
       <img src="png/Inside.png" alt="Van interior lighting" />
-      <img class="gallery-exterior" src="png/van1.png" alt="Exterior view of black executive van" />
+      <div class="gallery-exterior-frame">
+        <img class="gallery-exterior" src="png/van1.png" alt="Exterior view of black executive van" />
+      </div>
     </div>
   </section>
 

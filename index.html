@@ -547,14 +547,6 @@
       }
     }
 
-    #service-agreement-note:not([hidden]) {
-      margin: 10px 0 0;
-      padding-top: 9px;
-      border-top: 1px solid var(--line);
-      text-align: left;
-      line-height: 1.55;
-    }
-
     .field-inline {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
@@ -1275,7 +1267,6 @@
               </select>
             </div>
           </div>
-          <p id="service-agreement-note" class="estimate-confirmation" hidden>We will confirm availability and send your quote. Your reservation is confirmed in writing after you accept the quote and complete any required payment arrangements.</p>
         </div>
 
         <div class="form-section-label">Route</div>
@@ -1620,7 +1611,6 @@
         initializePageReveals();
         const serviceType = getRequiredElement("service-type");
         const hoursRequested = getRequiredElement("hours-requested");
-        const serviceAgreementNote = getRequiredElement("service-agreement-note");
         const servicePriceGuidance = getRequiredElement("service-price-guidance");
         const hoursRequestedRow = getRequiredElement("hours-requested-row");
         const pickup = getRequiredElement("pickup");
@@ -1804,8 +1794,6 @@
           stJohnEstimateNote.style.display = stJohnTrip ? "block" : "none";
           extraStopEstimateNote.style.display = extraStop.checked ? "block" : "none";
 
-          const hasServiceAgreement = ["private-charter", "event", "multi-day"].includes(serviceType.value);
-          serviceAgreementNote.hidden = !hasServiceAgreement;
           const extendedChauffeur = serviceType.value === "private-charter" && hoursRequested.value === "9+";
           specialRequests.required = customLocation || extendedChauffeur;
           specialRequests.placeholder = extendedChauffeur ? "Enter requested total hours, planned stops, and any custom locations." : customLocation ? "Enter the hotel, villa, residence, or custom address." : (serviceType.value === "multi-day" ? "Add your service dates, start and end times each day, and any planned stops." : "");

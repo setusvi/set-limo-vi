@@ -77,6 +77,11 @@ with sync_playwright() as p:
   for pax,ow,rt in [(1,150,275),(2,175,325),(3,175,325),(4,175,325),(5,200,375),(6,200,375)]:
    choose(page,'#number-of-passengers',str(pax));ck(guide.inner_text().strip()==f'{chr(36)}{ow} one way / {chr(36)}{rt} round trip\nSave {chr(36)}{ow*2-rt}',f'{width} concise selected tier {pax}')
    ck(guide.is_visible() and page.locator('#price-breakdown').is_visible(),f'{width} selected tier displayed in passenger fare card {pax}')
+  check_box(page,'#round-trip',True)
+  for pax,rt in [(1,275),(2,325),(3,325),(4,325),(5,375),(6,375)]:
+   choose(page,'#number-of-passengers',str(pax));ck(guide.inner_text().strip()==f'{chr(36)}{rt} round trip\nSave {chr(36)}25',f'{width} selected round trip only {pax}')
+  check_box(page,'#round-trip',False)
+  ck(guide.inner_text().strip()=='$200 one way / $375 round trip\nSave $25',f'{width} uncheck restores both fares')
   hreview(page,f'{width} incomplete')
   choose(page,'#pickup','cyril-e-king-airport');choose(page,'#dropoff','red-hook')
   for i in range(1,7):
@@ -85,7 +90,7 @@ with sync_playwright() as p:
   check_box(page,'#round-trip',True)
   for i in range(1,7):
    rt=[275,325,325,325,375,375][i-1];choose(page,'#number-of-passengers',str(i));hp(page,rt,f'{width} airport round trip {i}');ck(f'Estimated trip fare: {chr(36)}{rt}' in guide.inner_text(),f'{width} inline roundtrip {i}')
-   ck(page.locator('#round-trip-discount-row').is_visible() and '-$25' in page.locator('#round-trip-discount-row').inner_text(),f'{width} visible $25 discount {i}')
+   ck(page.locator('#round-trip-discount-row').is_visible() and 'Save $25' in page.locator('#round-trip-discount-row').inner_text(),f'{width} visible $25 discount {i}');ck(page.locator('#estimate-trip-kind').inner_text()=='round trip' and not page.locator('#base-rate-row').is_visible() and not page.locator('#round-trip-adjustment-row').is_visible(),f'{width} selected route shows only round-trip total and savings {i}')
   choose(page,'#number-of-passengers','7');hreview(page,f'{width} group 7');ck(page.locator('#passenger-warning').is_visible(),f'{width} overflow warning displayed after seven');ck('Additional vehicle' in guide.inner_text() and '$' not in guide.inner_text(),f'{width} inline seven quote');ck(page.locator('#submit-button').is_disabled() and page.locator('#overflow-count').is_visible(),f'{width} group requires exact count');page.locator('#overflow-count').fill('8');ck(page.locator('#submit-button').is_enabled() and page.locator('#total-price').inner_text()=='' and 'Call SET' not in page.locator('#passenger-warning').inner_text(),f'{width} group eight online quote only')
   choose(page,'#number-of-passengers','6');check_box(page,'#round-trip',False);hp(page,200,f'{width} return to six');ck(not page.locator('#round-trip-discount-row').is_visible(),f'{width} discount clears on one-way')
   choose(page,'#dropoff','st-john');hreview(page,f'{width} St John')

@@ -1825,7 +1825,12 @@
           } else if (result.kind === "estimate") {
             servicePriceGuidance.textContent = "Estimated trip fare: $" + result.total + (result.roundTripDiscount ? " (includes $" + result.roundTripDiscount + " round-trip savings)" : "") + ". Final terms confirmed by SET.";
           } else if (result.kind === "pending" && serviceType.value === "transfer") {
-            servicePriceGuidance.textContent = window.SET_PUBLIC_PRICING.airportRateGuide(partyCount());
+            const leg = {ready:true,known:true,airport:true,same:false};
+            const standard = {passengerCount:partyCount(),service:"transfer",extraStop:false};
+            const oneWay = window.SET_PUBLIC_PRICING.preview({...standard,legs:[leg]});
+            const round = window.SET_PUBLIC_PRICING.preview({...standard,legs:[leg,leg]});
+            servicePriceGuidance.textContent = oneWay.kind==="estimate"&&round.kind==="estimate"
+              ? "$"+oneWay.total+" one way / $"+round.total+" round trip" : "";
           } else {
             servicePriceGuidance.textContent = (result.reason || "Request for Quote.").replace("Request for Quote / Owner Review.", "Request for Quote.");
           }

@@ -29,7 +29,8 @@ with sync_playwright() as w:
    page.locator('#booking-time').fill('22:07');page.locator('#submit-button').click()
    ck('Same-day requests are call-first' in page.locator('#homepage-status').inner_text() and not fixture.estimates,label+' same-day call-first')
    page.locator('#booking-date').fill('2027-01-02')
-   page.locator('#round-trip').check(force=True);page.locator('#return-date').fill('2027-01-02');page.locator('#return-time').fill('22:00')
+   round_trip=page.locator('#round-trip');round_trip.scroll_into_view_if_needed();page.wait_for_timeout(250);round_trip.check(timeout=5000);assert round_trip.is_checked(),label+' round trip selected'
+   page.locator('#return-date').fill('2027-01-02');page.locator('#return-time').fill('22:00')
    page.locator('#submit-button').click()
    ck(any('Return trip must be after' in x for x in dialogs) and page.locator('#reservation-review').is_hidden(),label+' earlier return rejected')
    dialogs.clear();page.locator('#return-time').fill('22:07');page.locator('#submit-button').click()

@@ -53,12 +53,16 @@ with sync_playwright() as p:
     ck(page.locator('#stop-details').is_visible(),f'{width} extra stop details work')
     page.locator('#extra-stop').uncheck()
     page.locator('#round-trip').uncheck()
+    single_width=page.locator('.service-type-row').bounding_box()['width']
     svc.select_option('private-charter')
     ck(not page.locator('#round-trip').is_visible() and page.locator('#hours-requested').is_visible(),f'{width} chauffeur retains duration and hides return')
+    ck(page.locator('.service-type-row').evaluate('(e)=>e.classList.contains("with-hours")'),f'{width} paired service fields use full row')
+    ck(page.locator('.service-type-row').bounding_box()['width']>=single_width,f'{width} paired service has enough width')
     for service in ('private-charter','event','multi-day','transfer'):
      svc.select_option(service)
      ck(page.locator('#service-agreement-note').count()==0 and not page.get_by_text('We will confirm availability and send your quote.',exact=False).count(),f'{width} {service} redundant availability notice absent')
     ck(page.locator('#round-trip').is_visible() and page.locator('#extra-stop').is_visible(),f'{width} transfer controls restored after service switches')
+    ck(not page.locator('.service-type-row').evaluate('(e)=>e.classList.contains("with-hours")'),f'{width} single service layout restored')
     page.locator('#gallery').scroll_into_view_if_needed()
     page.wait_for_function("Array.from(document.querySelectorAll('#gallery img')).every(i=>i.complete&&i.naturalWidth>0)")
     ck(page.locator('#gallery img').count()==3,f'{width} all gallery images loaded')

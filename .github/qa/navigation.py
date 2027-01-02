@@ -101,14 +101,9 @@ with sync_playwright() as p:
     for selector in ('a.phone','a.email'):
      page.locator(selector).scroll_into_view_if_needed()
      ck(page.locator(selector).evaluate('(e)=>{const b=e.getBoundingClientRect();return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)===e}'),f'{width} {selector} actual hit target')
-    website=page.locator('.homepage a[href="https://setusvi.github.io/set-limo-vi/"]')
-    ck(website.count()==1 and website.inner_text().strip()=='setusvi.github.io/set-limo-vi',f'{width} full public website address displayed')
+    ck(page.locator('.homepage').count()==0 and page.locator('a[href="https://setusvi.github.io/set-limo-vi/"]').count()==0,f'{width} no redundant public URL line')
+    ck(page.evaluate('Math.abs(document.querySelector("main").getBoundingClientRect().height-document.querySelector(".flyer").getBoundingClientRect().height)<1'),f'{width} no extra footer padding')
     ck(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'{width} revised flyer fits screen')
-    page.unroute('https://setusvi.github.io/set-limo-vi/')
-    page.route('https://setusvi.github.io/set-limo-vi/',lambda r:r.fulfill(status=302,headers={'Location':base+'/index.html'},body=''))
-    website.click()
-    page.wait_for_url(base+'/index.html')
-    ck(len(page.context.pages)==1 and page.locator('#home').is_visible(),f'{width} separate homepage link reaches home in original tab')
    if name in ('privacy.html','terms.html'):
     ck(page.locator('nav a[href="index.html#book"]').inner_text()=='Reserve Now',f'{width} {name} booking nav correct')
     body=page.locator('main').inner_text()

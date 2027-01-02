@@ -22,6 +22,11 @@
       const label=hours<=4 ? "Hourly chauffeur" : "Daily chauffeur";
       return {kind:"review", reason:label+": "+hours+" hours, $"+price+" per private vehicle (up to six passengers). Standard St. Thomas package; final quote and availability confirmed by SET."};
     }
+    if (options.service === "event") {
+      const hours = Number(options.hours);
+      if (!Number.isInteger(hours) || hours < 3 || hours > 8 || options.extraStop || options.legs.length > 1 || options.legs.some(leg => leg.ready && !leg.known)) return {kind:"review", reason:"Request for Quote / Owner Review. Extended service or special coordination requires an individual quote."};
+      return {kind:"review", reason:"Event service: "+hours+" hours, $"+(hours*125)+" per private vehicle (up to six passengers). Standard St. Thomas package; final quote and availability confirmed by SET."};
+    }
     if (options.service !== "transfer" || options.extraStop) return {kind:"review", reason:"Request for Quote / Owner Review. Pricing depends on the itinerary and availability."};
     if (!Number.isInteger(count) || count < 1 || !options.legs.length || options.legs.some(leg => !leg.ready)) return {kind:"pending",reason:"Select pickup, drop-off and passengers to see the estimate."};
     if (options.legs.some(leg => !leg.known || leg.same)) return {kind:"review",reason:"Request for Quote / Owner Review. Special coordination or custom locations require confirmation."};

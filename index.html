@@ -172,7 +172,7 @@
 
     h2 {
       margin-bottom: 12px;
-      font-size: clamp(1.85rem, 3.5vw, 2.45rem);
+      font-size: clamp(1.6875rem, 3.5vw, 2.125rem);
       color: var(--bronze);
     }
 
@@ -184,7 +184,7 @@
     }
 
     .hero {
-      padding: 60px 20px 50px;
+      padding: 60px 20px 30px;
       text-align: center;
     }
 
@@ -200,7 +200,7 @@
     .hero-divider span {
       flex: 1;
       height: 1px;
-      background: linear-gradient(90deg, rgba(var(--bronze-rgb), 0), rgba(var(--bronze-rgb), 0.65), rgba(var(--bronze-rgb), 0));
+      background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.42), rgba(255,255,255,0));
     }
 
     .hero-divider i {
@@ -241,29 +241,61 @@
       transform: translateY(-1px);
     }
 
-    .hero-proof-strip {
+    #home .btn {
+      border-radius: 999px;
+      border-color: rgba(var(--bronze-rgb), 0.42);
+    }
+
+    #home .btn:hover {
+      color: var(--bronze-light);
+      background: rgba(var(--bronze-rgb), 0.08);
+      border-color: rgba(var(--bronze-rgb), 0.72);
+    }
+
+    #home .brand-triad {
+      list-style: none;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      max-width: 900px;
-      margin: 30px auto 0;
-      background: rgba(16, 16, 16, 0.68);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      overflow: hidden;
+      max-width: 520px;
+      margin: 46px auto 0;
+      padding: 0;
+      align-items: center;
     }
-
-    .hero-proof-item {
-      padding: 18px 20px;
+    #home .brand-triad li {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
       color: var(--text-bright);
-      font-size: 0.92em;
+      font-size: 1.09em;
       font-weight: 600;
-      text-align: center;
-      letter-spacing: 0.03em;
-      border-right: 1px solid var(--line-soft);
+      letter-spacing: 0.04em;
     }
-
-    .hero-proof-item:last-child {
-      border-right: 0;
+    #home .brand-triad li + li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      width: 1px;
+      height: 24px;
+      background: linear-gradient(180deg, transparent, rgba(var(--bronze-rgb), 0.5), transparent);
+    }
+    #home .brand-triad svg {
+      width: 26px;
+      height: 26px;
+      flex: 0 0 26px;
+      color: var(--bronze-light);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    @media (max-width: 480px) {
+      #home .brand-triad { margin-top: 34px; }
+      #home .brand-triad li { flex-direction: row; gap: 5px; font-size: 0.9375em; }
+      #home .brand-triad svg { width: 22px; height: 22px; flex-basis: 22px; }
+      #home .brand-triad li + li::before { height: 20px; top: 0; }
     }
 
     .card-grid {
@@ -296,34 +328,101 @@
       line-height: 1.7;
     }
 
-    .trust-strip {
+    #services .service-rail  {
+      position: relative;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      max-width: 940px;
-      margin: 0 auto;
-      background: rgba(16, 16, 16, 0.72);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      overflow: hidden;
+      gap: 28px;
+      max-width: 980px;
+      margin: 34px auto 0;
+      padding-top: 34px;
     }
 
-    .trust-item {
-      padding: 22px 24px;
-      color: var(--text-bright);
-      font-size: 1.02em;
-      font-weight: 700;
+    #services .service-rail::before  {
+      content: "";
+      position: absolute;
+      top: 10px;
+      left: 8%;
+      right: 8%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.26), rgba(255,255,255,.42), rgba(255,255,255,.26), transparent);
+    }
+
+    #services .service-item  {
+      position: relative;
+      padding: 30px 18px 0;
       text-align: center;
-      border-right: 1px solid var(--line-soft);
     }
 
-    .trust-item:last-child {
-      border-right: 0;
+    #services .service-item::before  {
+      content: "";
+      position: absolute;
+      top: -29px;
+      left: 50%;
+      width: 9px;
+      height: 9px;
+      background: var(--bronze-light);
+      border-radius: 999px;
+      box-shadow: 0 0 0 5px rgba(var(--bronze-rgb), 0.10);
+      transform: translateX(-50%);
+      z-index: 2;
+    }
+
+    #services .service-item::after  {
+      content: "";
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      width: 1px;
+      height: 34px;
+      background: linear-gradient(180deg, rgba(var(--bronze-rgb), 0.65), rgba(var(--bronze-rgb), 0));
+      transform: translateX(-50%);
+      z-index: 1;
+    }
+
+    #services .service-item h3  {
+      margin: 0 0 10px;
+      color: var(--text-bright);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(1rem, 2vw, 1.1875rem);
+      font-weight: 600;
+      letter-spacing: 0.035em;
+      line-height: 1.18;
+      text-transform: uppercase;
+    }
+
+    #services .service-item p  {
+      max-width: 300px;
+      margin: 14px auto 0;
+      color: var(--text-soft);
+      font-size: 0.95em;
+      line-height: 1.65;
+    }
+    @media (max-width: 900px) {
+      #services .service-rail { grid-template-columns: 1fr; gap: 0; padding-top: 0; margin-top: 18px; }
+      #services .service-rail::before,
+      #services .service-item::before,
+      #services .service-item::after { display: none; }
+      #services .service-item { padding: 24px 16px; }
+      #services .service-item + .service-item { border-top: 1px solid var(--line-soft); }
+      #services .service-item h3 br { display: none; }
     }
 
     .about-card {
       max-width: 860px;
       margin: 0 auto;
       text-align: left;
+    }
+    #about .brand-line {
+      max-width: 760px;
+      margin: 20px auto 0;
+      color: var(--bronze-light);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(1rem, 2vw, 1.3rem);
+      font-weight: 600;
+      letter-spacing: 0.045em;
+      text-align: center;
+      line-height: 1.45;
     }
 
     .gallery {
@@ -343,40 +442,7 @@
       transition: transform 0.3s ease, box-shadow 0.3s ease;
     }
 
-    .gallery img.gallery-exterior {
-      padding: 18px;
-      object-fit: contain;
-      object-position: center;
-      background:
-        radial-gradient(circle at center, rgba(var(--bronze-rgb), 0.16), rgba(10, 10, 10, 0.86) 58%, var(--black-soft) 100%);
-    }
-
-    .gallery-exterior-frame {
-      position: relative;
-      min-width: 0;
-      height: 260px;
-      transition: transform 0.3s ease;
-    }
-
-    .gallery-exterior-frame .gallery-exterior {
-      display: block;
-    }
-
-    .gallery-exterior-frame::after {
-      content: "";
-      position: absolute;
-      inset: 19px;
-      background: url("png/van1-plate-overlay.svg") center / contain no-repeat;
-      pointer-events: none;
-    }
-
-    .gallery-exterior-frame:hover {
-      transform: translateY(-3px);
-    }
-
-    .gallery-exterior-frame .gallery-exterior:hover {
-      transform: none;
-    }
+    .gallery img.gallery-owner-vehicle { object-position: center 75%; }
 
     .gallery img:hover {
       transform: translateY(-3px);
@@ -407,8 +473,26 @@
       gap: 18px 20px;
     }
 
+    .trip-date-grid {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 20px;
+    }
+    .trip-date-grid:has(#multi-day-end-date-row:not([hidden])) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    @media (max-width: 900px) {
+      .trip-date-grid,
+      .trip-date-grid:has(#multi-day-end-date-row:not([hidden])) { grid-template-columns: 1fr; }
+    }
+
     .form-row {
       margin-bottom: 0;
+    }
+
+    @media (min-width: 901px) {
+      .booking-grid > .field-card:has(> #email) { align-self: start; }
     }
 
     .form-section-label {
@@ -585,10 +669,16 @@
       color: var(--text);
       cursor: default;
       opacity: 1;
+      padding-right: 0;
+    }
+
+    @media (max-width: 360px) {
+      .hours-select-wrap select { font-size: 0.85em; padding-right: 20px; }
+      .hours-select-wrap select:disabled { padding-right: 0; }
     }
 
     .hours-select-wrap.disabled::after {
-      opacity: 0.35;
+      display: none;
     }
 
     .field-select::after,
@@ -618,6 +708,7 @@
       color-scheme: dark;
       min-height: 26px;
       cursor: text;
+      padding-right: 28px;
       font-variant-numeric: tabular-nums;
     }
 
@@ -627,9 +718,15 @@
     }
 
     .time-field input[type="time"]::-webkit-calendar-picker-indicator {
+      position: absolute;
+      right: 8px;
+      bottom: 7px;
+      width: 30px;
+      height: 30px;
+      margin: 0;
+      padding: 0;
       cursor: pointer;
-      opacity: 0.95;
-      filter: brightness(0) saturate(100%) invert(74%) sepia(26%) saturate(685%) hue-rotate(355deg) brightness(91%) contrast(89%);
+      opacity: 0;
     }
 
     .date-field input[type="date"] {
@@ -649,7 +746,8 @@
       opacity: 0;
     }
 
-    .date-field::after {
+    .date-field::after,
+    .time-field::after {
       content: "";
       position: absolute;
       right: 14px;
@@ -742,7 +840,13 @@
     .route-options-grid.single-option .route-option-row {
       max-width: 253px;
     }
-    .round-trip-row:has(input:disabled) {
+    .round-trip-row:has(input:disabled),
+    .round-trip-row:has(input:disabled) label,
+    .round-trip-row input:disabled {
+      cursor: not-allowed;
+    }
+
+    .round-trip-row input:disabled {
       opacity: 0.55;
     }
 
@@ -931,16 +1035,16 @@
       font-weight: 700;
       cursor: pointer;
       background: transparent;
-      border: 1px solid rgba(var(--bronze-rgb), 0.65);
-      border-radius: 8px;
+      border: 1px solid rgba(var(--bronze-rgb), 0.42);
+      border-radius: 999px;
       box-shadow: none;
       transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
     }
 
     #submit-button:hover {
-      color: #000;
-      background: linear-gradient(145deg, #b98b47, #8a642f);
-      border-color: transparent;
+      color: var(--bronze-light);
+      background: rgba(var(--bronze-rgb), 0.08);
+      border-color: rgba(var(--bronze-rgb), 0.72);
       transform: translateY(-1px);
     }
 
@@ -1046,8 +1150,6 @@
 
     @media (max-width: 900px) {
       .card-grid,
-      .hero-proof-strip,
-      .trust-strip,
       .booking-grid,
       .route-options-grid,
       .flight-grid,
@@ -1055,16 +1157,6 @@
         grid-template-columns: 1fr;
       }
 
-      .hero-proof-item,
-      .trust-item {
-        border-right: 0;
-        border-bottom: 1px solid var(--line-soft);
-      }
-
-      .hero-proof-item:last-child,
-      .trust-item:last-child {
-        border-bottom: 0;
-      }
     }
 
     @media (max-width: 768px) {
@@ -1093,20 +1185,11 @@
       }
 
       .hero {
-        padding: 46px 16px 40px;
+        padding: 46px 16px 20px;
       }
 
       .hero p {
         font-size: 1.03em;
-      }
-
-      .hero-proof-strip {
-        margin-top: 22px;
-      }
-
-      .hero-proof-item {
-        padding: 11px 14px;
-        font-size: 0.82em;
       }
 
       .field-inline {
@@ -1154,6 +1237,39 @@
         justify-self: center;
       }
     }
+
+    @media (min-width: 768px) {
+      #booking-form .field-card:not(:has(> textarea)):not(.fare-card),
+      #booking-form .field-card:has(> #special-requests),
+      #booking-form .flight-grid > div, #booking-form .return-trip-grid > div { padding-top:6px; padding-bottom:7px; }
+      #booking-form .field-select::after, #booking-form .return-select-field::after,
+      #booking-form .date-field::after, #booking-form .time-field::after { bottom:13px; }
+      #booking-form .time-field input[type="time"]::-webkit-calendar-picker-indicator { bottom:3px; }
+    }
+      #number-of-passengers {
+      min-height:26px; padding-right:26px; cursor:pointer; appearance:none; -webkit-appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='M2 2l5 5 5-5' fill='none' stroke='%23b88945' stroke-opacity='.9' stroke-width='2'/%3E%3C/svg%3E");
+      background-repeat:no-repeat; background-position:right 1px center; background-size:14px 10px;
+    }
+      #booking-form .field-select::after, #booking-form .select-wrap::after, #booking-form .return-select-field::after,
+    #booking-form .date-field::after, #booking-form .time-field::after { border-right-color:rgba(var(--bronze-rgb),.9); border-bottom-color:rgba(var(--bronze-rgb),.9); }
+    #booking-form .service-select-wrap::after { display:block; right:14px; bottom:calc(50% - 4px); }
+    @supports (appearance:base-select) and selector(select::picker(select)) {
+      #booking-form #service-type::picker-icon { display:none; }
+      #booking-form #service-type { padding-right:26px; }
+    }
+      #booking-form label, #booking-form .hours-select-wrap::before, #booking-form #overflow-count-row label { color:var(--text-bright); }
+      #booking-form .route-option-row input[type="checkbox"], #booking-form .round-trip-row input[type="checkbox"] {
+      appearance:none; -webkit-appearance:none; display:inline-grid; place-content:center;
+      width:14px; height:14px; padding:0; border:1px solid var(--bronze); border-radius:2px; background:#fff; opacity:1;
+    }
+    #booking-form .route-option-row input[type="checkbox"]:checked::before, #booking-form .round-trip-row input[type="checkbox"]:checked::before {
+      content:""; width:8px; height:5px; border-left:2px solid #111; border-bottom:2px solid #111; transform:translateY(-1px) rotate(-45deg);
+    }
+    #booking-form .route-option-row input[type="checkbox"]:focus-visible, #booking-form .round-trip-row input[type="checkbox"]:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+      #home .btn, #submit-button { border-color:rgba(255,255,255,.42); }
+    #home .btn:hover, #submit-button:hover { border-color:rgba(255,255,255,.72); }
+      #special-requests:placeholder-shown { field-sizing:fixed; height:26px; }
   </style>
 </head>
 <body>
@@ -1177,43 +1293,30 @@
     </div>
     <a href="#book" class="btn">Reserve Now</a>
 
-    <div class="hero-proof-strip" aria-label="Service highlights">
-      <div class="hero-proof-item">Private Executive Van</div>
-      <div class="hero-proof-item">Best Comfort: 1–4</div>
-      <div class="hero-proof-item">Maximum: 6 Passengers</div>
-    </div>
+    <ul class="brand-triad" aria-label="Luxury, Comfort, Discreet">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8l4-4h10l4 4-9 12zM3 8h18M7 4l5 16 5-16M7 4l5 4 5-4"/></svg><span>Luxury</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.3 3.5h3a2 2 0 0 1 2 2v2h-5v-4zM6 8l-1 6c-.2 1.4.9 2.7 2.3 2.7H19a2 2 0 0 0 0-4h-5l-2.2-5.2M8 17v3M18 17v3M7 20h12"/></svg><span>Comfort</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM3 7h18M3 10h18M3 13h18M3 16h18M12 16v2"/></svg><span>Discreet</span></li>
+    </ul>
+
   </section>
 
   <section id="services" class="reveal">
     <h2>Services</h2>
 
-    <div class="card-grid">
-      <div class="card">
-        <h3>Airport &amp; Private Transfers</h3>
-        <p>Private, direct transportation between airports, ferry terminals, resorts, villas and other destinations. St. John by arrangement.</p>
+    <div class="service-rail" aria-label="Service categories">
+      <div class="service-item">
+        <h3>Private <br />Transfers</h3>
+        <p>Airport, ferry, resort and villa transfers. St. John by arrangement.</p>
       </div>
-      <div class="card">
-        <h3>Private Chauffeur (Hourly / Daily)</h3>
-        <p>Your chauffeur, on your schedule. Reserve the van for flexible stops and waiting. Hourly: 3–4 hours. Daily: 5–8 hours. Extended service by quote.</p>
+      <div class="service-item">
+        <h3>Special <br />Occasions</h3>
+        <p>Weddings, celebrations, memorials and private events.</p>
       </div>
-      <div class="card">
-        <h3>Weddings &amp; Special Events</h3>
-        <p>Dependable, discreet transportation for weddings, celebrations, memorials and corporate events. Coordinated around your schedule.</p>
+      <div class="service-item">
+        <h3>Business &amp; <br />Corporate</h3>
+        <p>Private chauffeur for business or leisure, hourly or daily. Multi-day and on-call by quote.</p>
       </div>
-      <div class="card">
-        <h3>Multi-Day / On-Call Service</h3>
-        <p>Private transportation across your stay, coordinated around your daily itinerary. Request a custom quote for multi-day or on-call service.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="why-us" class="reveal">
-    <h2>Commitment</h2>
-
-    <div class="trust-strip" aria-label="Service commitment">
-      <div class="trust-item">Planned Timing</div>
-      <div class="trust-item">Clean Presentation</div>
-      <div class="trust-item">Direct Communication</div>
     </div>
   </section>
 
@@ -1221,18 +1324,16 @@
     <h2>About</h2>
     <div class="card about-card">
       <p>Superb Executive Transportation offers private chauffeur service in St. Thomas, with St. John service by arrangement. Our executive van seats up to six passengers. We serve travelers, residents, businesses, and private groups with clean presentation, dependable timing, direct communication, and a smooth ride from pickup to arrival.</p>
-      <p class="brand-line">More than a ride. It's a statement.</p>
     </div>
+    <p class="brand-line">MORE THAN A RIDE. IT'S A STATEMENT.</p>
   </section>
 
   <section id="gallery" class="reveal">
     <h2>Gallery</h2>
     <div class="gallery">
       <img src="png/luxury-int.png" alt="Interior of luxury van" />
+      <img class="gallery-owner-vehicle" src="png/owner-guide-exterior.webp" alt="Black SET Chevrolet executive conversion van with chrome trim and SUPERB business plate against tropical hills" />
       <img src="png/Inside.png" alt="Van interior lighting" />
-      <div class="gallery-exterior-frame">
-        <img class="gallery-exterior" src="png/van1.png" alt="Exterior view of black executive van" />
-      </div>
     </div>
   </section>
 
@@ -1243,16 +1344,6 @@
       <form id="booking-form" class="booking-grid" novalidate>
         <div class="form-section-label">Trip Details</div>
 
-        <div class="form-row field-card date-field">
-          <label for="booking-date">Service Date</label>
-          <input type="date" id="booking-date" name="booking-date" required />
-        </div>
-
-        <div class="form-row field-card time-field">
-          <label for="booking-time">Pickup Time</label>
-          <input type="time" id="booking-time" name="booking-time" step="60" required />
-        </div>
-
         <div class="form-row service-type-row field-card">
           <label for="service-type">Service Type</label>
           <div class="field-inline">
@@ -1260,9 +1351,8 @@
               <select id="service-type" name="service-type" required>
                 <option value="" disabled selected hidden></option>
                 <option value="transfer" data-booking-label="Point-to-Point Transfer">Airport &amp; Private Transfers</option>
-                <option value="private-charter" data-booking-label="Private Charter / Chauffeur">Private Chauffeur (Hourly / Daily)</option>
-                <option value="event" data-booking-label="Event Service">Weddings &amp; Special Events</option>
-                <option value="multi-day" data-booking-label="Multi-Day / On-Call Transportation">Multi-Day / On-Call Service</option>
+                <option value="event" data-booking-label="Event Service">Weddings, Funerals &amp; Special Events</option>
+                <option value="private-charter" data-booking-label="Private Charter / Chauffeur">Private Chauffeur</option>
               </select>
             </div>
             <div id="hours-requested-row" class="select-wrap hours-select-wrap" style="display: none;">
@@ -1270,6 +1360,22 @@
                 <option value="" disabled selected hidden></option>
               </select>
             </div>
+          </div>
+        </div>
+
+        <div class="trip-date-grid">
+          <div class="form-row field-card date-field">
+            <label for="booking-date">Service Date</label>
+            <input type="date" id="booking-date" name="booking-date" required />
+          </div>
+
+          <div class="form-row field-card time-field">
+            <label for="booking-time">Service Time</label>
+            <input type="time" id="booking-time" name="booking-time" step="60" required />
+          </div>
+          <div id="multi-day-end-date-row" class="form-row field-card date-field" hidden>
+            <label for="multi-day-end-date">End Date</label>
+            <input type="date" id="multi-day-end-date" name="multi-day-end-date" disabled />
           </div>
         </div>
 
@@ -1405,7 +1511,22 @@
           <div id="route-warning" class="notice">Pickup and drop-off cannot be the same location.</div>
         </div>
 
-        <div class="form-section-label">Passengers &amp; Trip Details</div>
+        <div class="form-section-label">Passenger &amp; Contact</div>
+
+        <div class="form-row field-card">
+          <label for="full-name">Name</label>
+          <input type="text" id="full-name" name="full-name" required />
+        </div>
+
+        <div class="form-row field-card">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" name="phone" inputmode="tel" autocomplete="tel" required />
+        </div>
+
+        <div class="form-row field-card">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required />
+        </div>
 
         <div class="form-row field-card">
           <label for="number-of-passengers">Passengers</label>
@@ -1423,7 +1544,12 @@
           <div id="passenger-warning" role="status" aria-live="polite"></div>
         </div>
 
-        <div id="price-breakdown" class="form-row field-card fare-card" style="display: none;">
+        <div class="form-row full field-card">
+          <label for="special-requests">Ride Details</label>
+          <textarea id="special-requests" name="special-requests" rows="1" style="min-height:26px;max-height:116px;resize:none;overflow-y:auto;field-sizing:content;"></textarea>
+        </div>
+
+        <div id="price-breakdown" class="form-row full field-card fare-card" style="display: none;">
           <div id="service-estimate-label" class="fare-card-label" style="display: none;">Estimated Rate</div>
           <p id="service-price-guidance" class="visually-hidden" role="status" aria-live="polite" hidden></p>
           <div id="base-rate-row" class="estimate-row">
@@ -1452,28 +1578,6 @@
           <div class="estimate-confirmation">Final terms are confirmed before service.</div>
           <div id="st-john-estimate-note" class="estimate-note">St. John-connected trips require a coordinated quote.</div>
           <div id="extra-stop-estimate-note" class="estimate-note">Extra stop requested. Extra stops may affect the final rate.</div>
-        </div>
-
-        <div class="form-row full field-card">
-          <label for="special-requests">Ride Details</label>
-          <textarea id="special-requests" name="special-requests" rows="3"></textarea>
-        </div>
-
-        <div class="form-section-label">Contact Details</div>
-
-        <div class="form-row field-card">
-          <label for="full-name">Full Name</label>
-          <input type="text" id="full-name" name="full-name" required />
-        </div>
-
-        <div class="form-row field-card">
-          <label for="phone">Phone Number</label>
-          <input type="tel" id="phone" name="phone" inputmode="tel" autocomplete="tel" required />
-        </div>
-
-        <div class="form-row field-card">
-          <label for="email">Email</label>
-          <input type="email" id="email" name="email" required />
         </div>
 
         <div class="form-row full">
@@ -1512,13 +1616,13 @@
 
       <div class="footer-bottom" aria-label="Footer legal links">
         <a class="footer-legal-link footer-legal-left" href="privacy.html">Privacy Policy</a>
-        <span class="footer-copyright">&copy; 2026 Superb Executive Transportation (S.E.T.). All rights reserved.</span>
+        <span class="footer-copyright">&copy; 2027 Superb Executive Transportation (S.E.T.). All rights reserved.</span>
         <a class="footer-legal-link footer-legal-right" href="terms.html">Terms &amp; Conditions</a>
       </div>
     </div>
   </footer>
 
-  <script src="pricing-policy.js?v=SET-2027-CHAUFFEUR-R4-a1a4b9126ad0d060"></script>
+  <script src="pricing-policy.js?v=SET-2027-CHAUFFEUR-R4-8bf73d36bab7833f"></script>
   <script>
     (function () {
       "use strict";
@@ -1545,10 +1649,6 @@
 
       function isAirportRoute(pickupValue, dropoffValue) {
         return pickupValue === AIRPORT_VALUE || dropoffValue === AIRPORT_VALUE;
-      }
-
-      function requiresAdditionalInstructions(pickupValue, dropoffValue) {
-        return CUSTOM_LOCATION_VALUES.includes(pickupValue) || CUSTOM_LOCATION_VALUES.includes(dropoffValue);
       }
 
       function pricingLeg(from, to) {
@@ -1608,7 +1708,6 @@
         console.assert(p.preview({passengerCount:6,service:"transfer",legs:[leg,reverse]}).total===375,"Six passenger airport round trip");
         console.assert(p.preview({passengerCount:7,service:"transfer",legs:[leg]}).kind==="review","Additional vehicle requires a quote");
         console.assert(p.preview({passengerCount:1,service:"private-charter",legs:[leg]}).kind==="review","Charter quote only");
-        console.assert(requiresAdditionalInstructions("other","red-hook")===true,"Other pickup requires instructions");
       }
 
       document.addEventListener("DOMContentLoaded", function () {
@@ -1622,6 +1721,10 @@
         const bookingDate = getRequiredElement("booking-date");
         const returnDate = getRequiredElement("return-date");
         const bookingTime = getRequiredElement("booking-time");
+        const multiDayEndDate = getRequiredElement("multi-day-end-date");
+        const multiDayEndDateRow = getRequiredElement("multi-day-end-date-row");
+        const bookingDateLabel = document.querySelector('label[for="booking-date"]');
+        const bookingTimeLabel = document.querySelector('label[for="booking-time"]');
         const form = getRequiredElement("booking-form");
         const phone = getRequiredElement("phone");
         const fullName = getRequiredElement("full-name");
@@ -1643,6 +1746,12 @@
         let received=false,activeReference=null,reviewGeneration=0;
         const retryKey="SET-PUBLIC-BOOKING-REQUEST-V2";
         function actualPlace(place,address){return CUSTOM_LOCATION_VALUES.includes(place.value)?address.value.trim():getSelectText(place);}
+        function sameTransferRoute(){
+          if (serviceType.value!=="transfer" || !pickup.value || !dropoff.value) return false;
+          const normPlace=value=>String(value||"").trim().toLowerCase().replace(/\s+/g," ");
+          const a=normPlace(actualPlace(pickup,pickupAddress)),b=normPlace(actualPlace(dropoff,dropoffAddress));
+          return Boolean(a&&b&&a===b);
+        }
         function toggleExtraFields(){
           for(const [place,address] of [[pickup,pickupAddress],[dropoff,dropoffAddress]]){
             const active=CUSTOM_LOCATION_VALUES.includes(place.value);address.parentElement.hidden=!active;address.parentElement.style.display=active?"block":"none";address.disabled=!active;address.required=active;if(!active)address.value="";
@@ -1729,19 +1838,15 @@
           hoursRequestedRow.classList.toggle("disabled", Boolean(disabled));
         }
 
+        function effectiveServiceType() {
+          return serviceType.value === "private-charter" && hoursRequested.value === "multi-day" ? "multi-day" : serviceType.value;
+        }
+
         function enforceHoursRule() {
-          serviceType.closest('.service-type-row').classList.toggle('with-hours', ['private-charter', 'event'].includes(serviceType.value));
+          serviceType.closest('.service-type-row').classList.toggle('with-hours', ['transfer', 'private-charter', 'event'].includes(serviceType.value));
           const stJohnTrip = isStJohnRoute(pickup.value, dropoff.value);
 
           if (!serviceType.value) {
-            hoursRequestedRow.style.display = "none";
-            hoursRequested.required = false;
-            hoursRequested.disabled = true;
-            hoursRequested.value = "";
-            return;
-          }
-
-          if (serviceType.value === "multi-day") {
             hoursRequestedRow.style.display = "none";
             hoursRequested.required = false;
             hoursRequested.disabled = true;
@@ -1757,26 +1862,46 @@
             const selectedHours = Math.min(Math.max(Number.parseInt(previous, 10) || CHARTER_INCLUDED_HOURS, CHARTER_INCLUDED_HOURS), 8);
             setHoursOptions(CHARTER_INCLUDED_HOURS, 8, selectedHours, false);
             for (const option of hoursRequested.options) {
-              if (option.value) option.textContent += Number(option.value) <= 4 ? " - Hourly" : " - Daily";
+              if (!option.value) continue;
+              const indicative = pricingForService("private-charter", option.value);
+              const amount = /^(?:Hourly|Daily) chauffeur: \d+ hours, \$(\d+) per private vehicle/.exec(indicative.reason || "");
+              option.textContent += amount ? " \u2014 $" + amount[1] : " \u2014 Custom Quote";
             }
             const extended = document.createElement("option");
             extended.value = "9+";
-            extended.textContent = "9+ hours - Custom quote";
+            extended.textContent = "9+ hours \u2014 Custom Quote";
+            hoursRequested.appendChild(extended);
+            const multiDay = document.createElement("option");
+            multiDay.value = "multi-day";
+            multiDay.textContent = "Multi-Day / On-Call \u2014 Quote";
+            hoursRequested.appendChild(multiDay);
+            if (previous === "9+" || previous === "multi-day") hoursRequested.value = previous;
+            return;
+          }
+
+          if (serviceType.value === "event") {
+            const previous = hoursRequested.value;
+            const selectedHours = Math.min(Math.max(Number.parseInt(previous, 10) || 3, 3), 8);
+            setHoursOptions(3, 8, selectedHours, false);
+            for (const option of hoursRequested.options) {
+              if (!option.value) continue;
+              const indicative = pricingForService("event", option.value);
+              const amount = /^Event service: \d+ hours, \$(\d+) per private vehicle/.exec(indicative.reason || "");
+              option.textContent += amount ? " \u2014 $" + amount[1] : " \u2014 Custom Quote";
+            }
+            const extended = document.createElement("option");
+            extended.value = "9+";
+            extended.textContent = "9+ hours \u2014 Custom Quote";
             hoursRequested.appendChild(extended);
             if (previous === "9+") hoursRequested.value = "9+";
             return;
           }
 
-          if (serviceType.value === "event") {
-            const selectedHours = Math.min(Math.max(Number.parseInt(hoursRequested.value, 10) || 3, 3), 12);
-            setHoursOptions(3, 12, selectedHours, false);
-            return;
-          }
-
           if (serviceType.value === "transfer") {
-            // Preserve the existing internal planning value without offering a timed charter to transfer customers.
+            // Display the existing fixed transfer allowance without offering a selectable charter duration.
             setHoursOptions(stJohnTrip ? 3 : 2, stJohnTrip ? 3 : 2, stJohnTrip ? 3 : 2, true);
-            hoursRequestedRow.style.display = "none";
+            hoursRequested.selectedOptions[0].textContent = stJohnTrip ? "Up to 3 hours" : "Up to 2 hours";
+            hoursRequestedRow.style.display = "block";
             hoursRequested.required = false;
           }
         }
@@ -1785,8 +1910,7 @@
           const passengerCount = partyCount() || 1;
           updateOverflow();
           const stJohnTrip = isStJohnRoute(pickup.value, dropoff.value);
-          const sameRoute = Boolean(serviceType.value === "transfer" && pickup.value && dropoff.value && pickup.value === dropoff.value);
-          const customLocation = requiresAdditionalInstructions(pickup.value, dropoff.value);
+          const sameRoute = sameTransferRoute();
 
           // The 7+ choice already explains the additional vehicle. Only show a validation error when needed.
           const invalidCount=isOverflow()&&overflowCount.value!==""&&!validOverflow();
@@ -1800,13 +1924,23 @@
           stJohnEstimateNote.style.display = stJohnTrip ? "block" : "none";
           extraStopEstimateNote.style.display = extraStop.checked ? "block" : "none";
 
-          const extendedChauffeur = serviceType.value === "private-charter" && hoursRequested.value === "9+";
-          const multiDay = serviceType.value === "multi-day";
-          const itineraryPrompt = "Service dates, daily start/end times, and planned stops.";
+          const extendedChauffeur = ["private-charter", "event"].includes(serviceType.value) && hoursRequested.value === "9+";
+          const multiDay = effectiveServiceType() === "multi-day";
+          bookingDateLabel.textContent = multiDay ? "Start Date" : "Service Date";
+          bookingTimeLabel.textContent = multiDay ? "Start Time" : "Service Time";
+          multiDayEndDateRow.hidden = !multiDay;
+          multiDayEndDate.disabled = !multiDay;
+          multiDayEndDate.required = multiDay;
+          multiDayEndDate.min = bookingDate.value || bookingDate.min;
+          if (!multiDay) multiDayEndDate.value = "";
+          multiDayEndDate.setCustomValidity(multiDay && multiDayEndDate.value && bookingDate.value && multiDayEndDate.value < bookingDate.value ? "End date must be on or after start date." : "");
+          const itineraryLimit = multiDay ? Math.max(0, 1350 - multiDayRangePrefix().length) : null;
+          if (multiDay) specialRequests.maxLength = itineraryLimit; else specialRequests.removeAttribute("maxlength");
+          const itineraryPrompt = "Daily times and stops.";
           specialRequestsLabel.textContent = multiDay ? "Itinerary (required)" : "Ride Details";
-          specialRequests.required = customLocation || extendedChauffeur || multiDay;
-          specialRequests.placeholder = multiDay ? itineraryPrompt + (customLocation ? " Include custom addresses." : "") : extendedChauffeur ? "Enter requested total hours, planned stops, and any custom locations." : customLocation ? "Enter the hotel, villa, residence, or custom address." : "";
-          specialRequests.setCustomValidity(specialRequests.required && !specialRequests.value.trim() ? (multiDay ? "Enter your service dates and daily start/end times." : extendedChauffeur ? "Enter the requested hours and itinerary." : "Enter the hotel, villa, residence, or custom address.") : "");
+          specialRequests.required = extendedChauffeur || multiDay;
+          specialRequests.placeholder = multiDay ? itineraryPrompt : extendedChauffeur ? "Enter requested total hours and planned stops." : "";
+          specialRequests.setCustomValidity(multiDay && specialRequests.value.length > itineraryLimit ? "Shorten the itinerary to fit the request." : specialRequests.required && !specialRequests.value.trim() ? (multiDay ? "Enter daily start/end times and planned stops." : "Enter the requested hours and itinerary.") : "");
 
           extraStopSection.style.display = extraStop.checked ? "block" : "none";
           stopDetails.required = extraStop.checked;
@@ -1817,33 +1951,55 @@
           }
         }
 
-        function currentPricing() {
+        function pricingForService(service,hours) {
           const legs=[pricingLeg(pickup.value,dropoff.value)];
           if(roundTrip.checked) legs.push(pricingLeg(dropoff.value,pickup.value));
-          return window.SET_PUBLIC_PRICING.preview({passengerCount:partyCount(),service:serviceType.value,hours:hoursRequested.value,extraStop:extraStop.checked,legs});
+          const result=window.SET_PUBLIC_PRICING.preview({passengerCount:partyCount(),service,hours:service==="multi-day"?null:hours,extraStop:extraStop.checked,legs});
+          if(["private-charter","event"].includes(service) && partyCount()<=MAX_PASSENGERS && (extraStop.checked || [pickup.value,dropoff.value].some(v=>v&&!KNOWN_ST_THOMAS.has(v)))) return {kind:"review",reason:"Request for Quote / Owner Review. Extended service or special coordination requires an individual quote."};
+          return result;
+        }
+        function currentPricing() {
+          return pricingForService(effectiveServiceType(),hoursRequested.value);
+        }
+
+        function transferProgression(result) {
+          const from=pickup.value,to=dropoff.value,count=partyCount();
+          if(sameTransferRoute())return {kind:"hidden"};
+          if(isOverflow()||extraStop.checked||[from,to].some(v=>v&&!KNOWN_ST_THOMAS.has(v))||result.kind==="review")return {kind:"review"};
+          if(result.kind==="estimate")return result;
+          // Derive the lowest eligible standard rate from the actual published policy, never a second price table.
+          const sample=["cyril-e-king-airport","ritz-carlton-st-thomas","westin-frenchmans-reef"];
+          const routes=(from?[from]:sample).flatMap(a=>(to?[to]:sample).filter(b=>a!==b).map(b=>[a,b]));
+          const counts=count>0?[count]:Array.from({length:MAX_PASSENGERS},(_,i)=>i+1);
+          const amounts=routes.flatMap(([a,b])=>counts.map(passengerCount=>window.SET_PUBLIC_PRICING.preview({passengerCount,service:"transfer",extraStop:false,legs:roundTrip.checked?[pricingLeg(a,b),pricingLeg(b,a)]:[pricingLeg(a,b)]}))).filter(q=>q.kind==="estimate").map(q=>q.total);
+          return amounts.length?{kind:"from",total:Math.min(...amounts)}:{kind:"review"};
         }
 
         function updatePrice() {
-          const show=Boolean(serviceType.value)&&partyCount()>0;
+          const result=currentPricing(),service=effectiveServiceType();
+          const progressive=service==="transfer"?transferProgression(result):null;
+          const show=Boolean(serviceType.value&&pickup.value&&dropoff.value)&&partyCount()>0&&validOverflow()&&(!progressive||["estimate","review"].includes(progressive.kind));
           serviceEstimateLabel.style.display=show?"block":"none";
           priceBreakdown.style.display=show?"block":"none";
-          const result=currentPricing();
-          serviceEstimateLabel.textContent=isOverflow()?"Pricing":"Estimated Rate";
+          const indicative=["private-charter","event"].includes(service) && /^(?:(?:Hourly|Daily) chauffeur:|Event service:)/.test(result.reason||"");
+          serviceEstimateLabel.textContent=result.kind==="estimate"||indicative?"Estimated Fare":"Pricing";
+          if(service==="transfer" && hoursRequested.selectedOptions[0]) {
+            const hrs=hoursRequested.value;
+            const allowance="Up to "+hrs+" hours";
+            const suffix=progressive?.kind==="from"?"From $"+progressive.total:progressive?.kind==="estimate"?"$"+result.total:progressive?.kind==="review"?"Custom Quote":"";
+            hoursRequested.selectedOptions[0].textContent=allowance+(suffix?" \u2014 "+suffix:"");
+          }
           // Guidance uses the same public price policy, never a separate customer fare.
           servicePriceGuidance.hidden = !show;
-          if (!serviceType.value) {
+          if (!show) {
             servicePriceGuidance.textContent = "";
           } else if (isOverflow()) {
             servicePriceGuidance.textContent = "We’ll confirm the additional vehicle arrangement and send your custom quote.";
+
+          } else if (progressive?.kind==="review" && result.kind==="pending") {
+            servicePriceGuidance.textContent = "Custom Quote. Special coordination requires SET review.";
           } else if (result.kind === "estimate") {
             servicePriceGuidance.textContent = "Estimated trip fare: $" + result.total + (result.roundTripDiscount ? " (includes $" + result.roundTripDiscount + " round-trip savings)" : "") + ". Final terms confirmed by SET.";
-          } else if (result.kind === "pending" && serviceType.value === "transfer") {
-            const leg = {ready:true,known:true,airport:true,same:false};
-            const standard = {passengerCount:partyCount(),service:"transfer",extraStop:false};
-            const oneWay = window.SET_PUBLIC_PRICING.preview({...standard,legs:[leg]});
-            const round = window.SET_PUBLIC_PRICING.preview({...standard,legs:[leg,leg]});
-            servicePriceGuidance.textContent = oneWay.kind==="estimate"&&round.kind==="estimate"
-              ? (roundTrip.checked ? "$"+round.total+" round trip\nSave $"+(oneWay.total*2-round.total) : "$"+oneWay.total+" one way") : "";
           } else {
             servicePriceGuidance.textContent = (result.reason || "Request for Quote.").replace("Request for Quote / Owner Review.", "Request for Quote.");
           }
@@ -1867,6 +2023,24 @@
           extraStopEstimateNote.style.display="none";
         }
 
+        const nativeRideDetailsSizing = CSS.supports("field-sizing", "content");
+        function adaptRideDetailsHeight() {
+          if (nativeRideDetailsSizing) return;
+          if (!specialRequests.value) { specialRequests.style.height = "26px"; return; }
+          specialRequests.style.height = "0px";
+          specialRequests.style.height = Math.min(116, Math.max(26, specialRequests.scrollHeight)) + "px";
+        }
+        if (!nativeRideDetailsSizing) {
+          if (typeof ResizeObserver === "function") {
+            let lastRideDetailsWidth = 0;
+            new ResizeObserver(([entry]) => {
+              if (entry.contentRect.width !== lastRideDetailsWidth) {
+                lastRideDetailsWidth = entry.contentRect.width;
+                adaptRideDetailsHeight();
+              }
+            }).observe(specialRequests);
+          } else window.addEventListener("resize", adaptRideDetailsHeight);
+        }
         function refreshForm() {
           submitButton.disabled = received || submitting || !validOverflow();
           if(received)return;
@@ -1875,6 +2049,7 @@
           toggleFlightInfo();
           updateNotices();
           updatePrice();
+          adaptRideDetailsHeight();
         }
 
         function getFieldValue(value, fallback) {
@@ -1887,36 +2062,37 @@
           return selectElement.options[selectElement.selectedIndex].text.trim();
         }
 
-        function formatPhoneValue(value) {
+        const phoneDigits = value => String(value || "").replace(/[^0-9]/g, "");
+        function parsePhoneValue(value) {
           const raw = String(value || "").trim();
-          const digits = raw.replace(/[^0-9]/g, "");
-          if (!digits) return raw.startsWith("+") ? "+" : "";
-          const plus = raw.startsWith("+") || (digits.length > 10 && digits.startsWith("1"));
-          const northAmerican = !plus || digits.startsWith("1");
-          const body = plus && northAmerican ? digits.slice(1) : digits;
-          if (!northAmerican) return "+" + digits;
-          if (body.length > 10) return (plus ? "+" : "") + digits;
-          if (!body) return plus ? "+1" : "";
+          if (!/^[0-9() .+-]*$/.test(raw)) return null;
+          const digits = phoneDigits(raw);
+          if (raw.includes("+")) return /^\+1[0-9() .-]*$/.test(raw) && digits.length === 11 ? digits.slice(1) : null;
+          if (digits.length === 11 && digits.startsWith("1")) return digits.slice(1);
+          return digits.length <= 10 ? digits : null;
+        }
+        function formatPhoneValue(value) {
+          const body = parsePhoneValue(value);
+          if (!body) return "";
           let display = "(" + body.slice(0,3);
           if (body.length >= 3) display += ") ";
           if (body.length > 3) display += body.slice(3,6);
           if (body.length >= 6) display += "-";
           if (body.length > 6) display += body.slice(6);
-          return (plus ? "+1 " : "") + display;
+          return display;
         }
         function validPhoneValue(value) {
-          const digits = value.replace(/[^0-9]/g, "");
-          if (value.startsWith("+")) return digits.startsWith("1") ? digits.length === 11 : /^[2-9][0-9]{6,14}$/.test(digits);
-          return digits.length === 10;
+          return /^\([0-9]{3}\) [0-9]{3}-[0-9]{4}$/.test(value);
         }
         function phoneCaret(formatted, digitsBefore) {
-          if (!digitsBefore) return formatted.startsWith("+") ? 1 : 0;
+          if (!digitsBefore) return 0;
           let n = 0;
           for(let i=0;i<formatted.length;i++) if(/[0-9]/.test(formatted[i]) && ++n === digitsBefore) return i+1;
           return formatted.length;
         }
+        let phoneBeforeEdit = "", phoneRejected = false;
         function updatePhoneValidity() {
-          phone.setCustomValidity(!phone.value || validPhoneValue(phone.value) ? "" : "Enter a 10-digit phone number or an international number starting with +.");
+          phone.setCustomValidity(phoneRejected || (phone.value && !validPhoneValue(phone.value)) ? "Enter a 10-digit phone number." : "");
         }
 
         function formatDateValue(value) {
@@ -1980,8 +2156,8 @@
             extra_stop: extraStop.checked ? "Yes" : "No",
             stop_details: extraStop.checked ? getFieldValue(stopDetails.value, "Not provided.") : "Not applicable.",
             luggage_pieces: getFieldValue(luggagePieces.value, "0"),
-            service_type: serviceType.selectedOptions[0]?.dataset.bookingLabel || getSelectText(serviceType),
-            hours_requested: hoursRequested.value ? hoursRequested.value + (hoursRequested.value === "1" ? " hour" : " hours") : "",
+            service_type: effectiveServiceType()==="multi-day" ? "Multi-Day / On-Call Transportation" : serviceType.selectedOptions[0]?.dataset.bookingLabel || getSelectText(serviceType),
+            hours_requested: effectiveServiceType()==="multi-day" ? "" : hoursRequested.value ? hoursRequested.value + (hoursRequested.value === "1" ? " hour" : " hours") : "",
             policy_agreed: "Not applicable.",
             payment_terms: PAYMENT_TERMS,
             manual_confirmation_required: currentPricing().kind === "estimate" ? "No" : "Yes",
@@ -2000,16 +2176,35 @@
         function readRetry(){try{return JSON.parse(localStorage.getItem(retryKey)||"null")}catch{throw Error("Retry storage unavailable. No request sent. Please call SET.")}}
         function setRetry(v){try{localStorage.setItem(retryKey,JSON.stringify(v))}catch{throw Error("Retry storage unavailable. No request sent. Please call SET.")}}
         function requestLock(fn){if(!navigator.locks?.request)throw Error("Secure booking retry is unavailable in this browser. Please call SET.");return navigator.locks.request(retryKey,{mode:"exclusive"},fn)}
+        const multiDayDraftKey = "SET-multi-day-draft-v1";
+        function clearMultiDayDraft(){try{sessionStorage.removeItem(multiDayDraftKey);}catch{}}
+        function persistMultiDayDraft(){
+          if(received || effectiveServiceType()!=="multi-day"){clearMultiDayDraft();return;}
+          try{sessionStorage.setItem(multiDayDraftKey,JSON.stringify({start:bookingDate.value,time:bookingTime.value,end:multiDayEndDate.value,itinerary:specialRequests.value}));}catch{}
+        }
+        function restoreMultiDayDraft(){
+          if(received)return;
+          try{const draft=JSON.parse(sessionStorage.getItem(multiDayDraftKey)||"null");
+            if(!draft || !["start","time","end","itinerary"].every(k=>typeof draft[k]==="string") || draft.itinerary.length>1350)return;
+            serviceType.value="private-charter";enforceHoursRule();hoursRequested.value="multi-day";
+            bookingDate.value=draft.start;bookingTime.value=draft.time;multiDayEndDate.value=draft.end;specialRequests.value=draft.itinerary;
+          }catch{}
+        }
+
         function showReceived(r,stored=false){
+          clearMultiDayDraft();
           received=true;activeReference=r.reference;
           statusPanel.textContent="Request received: "+r.reference+". Awaiting SET acceptance. "+(stored?"Contact SET for updates.":r.estimate==null?"Rate pending owner review.":"Estimated $"+(r.estimate/100).toFixed(2)+".")+" No reservation is confirmed.";
           newButton.hidden=false;newButton.style.display="";submitButton.hidden=true;submitButton.style.display="none";reservationReview.hidden=true;reservationReview.style.display="none";
           form.querySelectorAll("input,select,textarea").forEach(e=>e.disabled=true);
         }
-        function buildRequest(){const a=actualPlace(pickup,pickupAddress),b=actualPlace(dropoff,dropoffAddress),h={service:serviceType.value,hours:serviceType.value==="multi-day"||hoursRequested.value==="9+"?null:Number(hoursRequested.value),pickupKey:pickup.value,dropoffKey:dropoff.value,pickupAddress:pickupAddress.value.trim(),dropoffAddress:dropoffAddress.value.trim(),luggage:Number(luggagePieces.value||0),stopDetails:extraStop.checked?stopDetails.value.trim():"",roundTrip:roundTrip.checked};
+        function multiDayRangePrefix(){
+          return "Requested service period (inclusive): "+formatDateValue(bookingDate.value).replaceAll("/","-")+" to "+formatDateValue(multiDayEndDate.value).replaceAll("/","-")+"; first start: "+formatTimeLabel(bookingTime.value)+" AST.\nSchedule/itinerary: ";
+        }
+        function buildRequest(){const a=actualPlace(pickup,pickupAddress),b=actualPlace(dropoff,dropoffAddress),h={service:effectiveServiceType(),hours:effectiveServiceType()==="multi-day"||hoursRequested.value==="9+"?null:Number(hoursRequested.value),pickupKey:pickup.value,dropoffKey:dropoff.value,pickupAddress:pickupAddress.value.trim(),dropoffAddress:dropoffAddress.value.trim(),luggage:Number(luggagePieces.value||0),stopDetails:extraStop.checked?stopDetails.value.trim():"",roundTrip:roundTrip.checked};
           const first={date:bookingDate.value,time:bookingTime.value,pickup:a,destination:b};if(flightNumber.value.trim()){if(pickup.value===AIRPORT_VALUE)first.flight=flightNumber.value.trim().toUpperCase();else if(dropoff.value===AIRPORT_VALUE)h.departureFlight=flightNumber.value.trim().toUpperCase();}
           const legs=[first];if(roundTrip.checked){const second={date:returnDate.value,time:returnTime.value,pickup:b,destination:a};if(returnFlight.value.trim())second.flight=returnFlight.value.trim().toUpperCase();legs.push(second);}
-          return {requestId:crypto.randomUUID(),passenger:fullName.value.trim(),email:email.value.trim(),phone:phone.value.trim(),partySize:partyCount(),legs,notes:specialRequests.value.trim(),verifiedDetails:true,homepage:h};
+          return {requestId:crypto.randomUUID(),passenger:fullName.value.trim(),email:email.value.trim(),phone:phone.value.trim(),partySize:partyCount(),legs,notes:(h.service==="multi-day"?multiDayRangePrefix():"")+specialRequests.value.trim(),verifiedDetails:true,homepage:h};
         }
         async function digestOf(payload){const {requestId,...facts}=payload;return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(facts))))).map(x=>x.toString(16).padStart(2,"0")).join("");}
         function publicConfig(){const c=PUBLIC_CONFIG();if(!c||typeof c.apiOrigin!=="string"||!/^https:\/\/[^/]+$/.test(c.apiOrigin)||typeof c.siteKey!=="string"||!c.siteKey.trim())throw Error("Online booking is temporarily unavailable. Please call SET at 340-642-8686.");return c;}
@@ -2046,14 +2241,14 @@
         function showReview(params) {
           // The exact canonical payload digest is recorded after server validation.
           const rows = [
-            ["Service", getSelectText(serviceType)], ["Date / time",params.date+" at "+params.time],
+            ["Service", effectiveServiceType()==="multi-day" ? "Private Chauffeur - Multi-Day / On-Call" : getSelectText(serviceType)], ...(effectiveServiceType()==="multi-day" ? [["Start date / time",params.date.replaceAll("/","-")+" at "+params.time],["End date (inclusive)",formatDateValue(multiDayEndDate.value).replaceAll("/","-")]] : [["Date / time",params.date+" at "+params.time]]),
             ["Pickup",params.pickup],["Drop-off",params.dropoff],["Passengers",params.passengers],
             ["Name",params.name],["Phone",params.phone],["Email",params.email]
           ];
-          if (serviceType.value==="private-charter" || serviceType.value==="event") rows.push(["Reserved time",params.hours_requested]);
+          if (effectiveServiceType()==="private-charter" || effectiveServiceType()==="event") rows.push(["Reserved time",params.hours_requested]);
           if (roundTrip.checked) rows.push(["Return",params.return_date+" at "+params.return_time+" | "+params.return_pickup+" to "+params.return_dropoff]);
           if (params.flight_number!=="Not provided.") rows.push(["Flight",params.flight_number]);
-          rows.push(["Luggage",params.luggage_pieces],[serviceType.value==="multi-day"?"Itinerary":"Ride details",params.details]);
+          rows.push(["Luggage",params.luggage_pieces],[effectiveServiceType()==="multi-day"?"Itinerary":"Ride details",params.details]);
           if(extraStop.checked) rows.push(["Extra stop",params.stop_details]);
           if(returnFlight.value)rows.push(["Return arriving flight",returnFlight.value]);
           rows.push(["Pricing",params.pricing]);
@@ -2067,8 +2262,8 @@
           submitButton.textContent="Send Reservation Request";getRequiredElement("review-heading").focus();
         }
         getRequiredElement("edit-reservation").addEventListener("click",function(){clearReview();bookingDate.focus();});
-        form.addEventListener("input",function(){if(reviewedRequest!==null)clearReview();else reviewGeneration++;});
-        form.addEventListener("change",function(){if(reviewedRequest!==null)clearReview();else reviewGeneration++;});
+        form.addEventListener("input",function(){if(reviewedRequest!==null)clearReview();else reviewGeneration++;persistMultiDayDraft();});
+        form.addEventListener("change",function(){if(reviewedRequest!==null)clearReview();else reviewGeneration++;persistMultiDayDraft();});
 
         function setSubmittingState(isSubmitting) {
           submitting=isSubmitting;
@@ -2081,8 +2276,13 @@
           refreshForm();
         });
         hoursRequested.addEventListener("change", refreshForm);
+        bookingTime.addEventListener("input", function(){if(effectiveServiceType()==="multi-day") refreshForm();});
+        multiDayEndDate.addEventListener("input", refreshForm);
+        multiDayEndDate.addEventListener("change", refreshForm);
         pickup.addEventListener("change", refreshForm);
         dropoff.addEventListener("change", refreshForm);
+        pickupAddress.addEventListener("input", refreshForm);
+        dropoffAddress.addEventListener("input", refreshForm);
         numPassengers.addEventListener("change", refreshForm);
         overflowCount.addEventListener("input",refreshForm);
         overflowCount.addEventListener("change",refreshForm);
@@ -2098,16 +2298,37 @@
           refreshForm();
         });
 
+        phone.addEventListener("paste", function (event) {
+          const value = event.clipboardData?.getData("text") || "";
+          event.preventDefault();
+          const digits = parsePhoneValue(value), raw = phone.value;
+          const start = phone.selectionStart ?? raw.length, end = phone.selectionEnd ?? start;
+          const leading = phoneDigits(raw.slice(0,start)), trailing = phoneDigits(raw.slice(end));
+          if (digits === null || (!digits && value.trim()) || leading.length + digits.length + trailing.length > 10) {
+            phoneRejected = true; updatePhoneValidity(); phone.reportValidity(); return;
+          }
+          phoneRejected = false; phone.value = formatPhoneValue(leading + digits + trailing);
+          phoneBeforeEdit = phone.value;
+          const next = phoneCaret(phone.value,leading.length + digits.length);
+          phone.setSelectionRange(next,next); updatePhoneValidity();
+          phone.dispatchEvent(new Event("change",{bubbles:true}));
+        });
         phone.addEventListener("input", function () {
           const raw = phone.value, caret = phone.selectionStart ?? raw.length;
-          const digitCount = raw.slice(0,caret).replace(/[^0-9]/g,"").length;
-          phone.value = formatPhoneValue(raw);
+          const parsed = parsePhoneValue(raw);
+          if (parsed === null) { phone.value = phoneBeforeEdit; phoneRejected = true; updatePhoneValidity(); return; }
+          const digitCount = Math.max(0,phoneDigits(raw.slice(0,caret)).length-(phoneDigits(raw).length-parsed.length));
+          phone.value = formatPhoneValue(raw); phoneBeforeEdit = phone.value; phoneRejected = false;
           const next = caret===raw.length ? phone.value.length : phoneCaret(phone.value,digitCount);
           phone.setSelectionRange(next,next);
           updatePhoneValidity();
         });
         phone.addEventListener("beforeinput", function (event) {
           const pos=phone.selectionStart, end=phone.selectionEnd, raw=phone.value;
+          phoneBeforeEdit=raw;
+          if (event.inputType === "insertText" && event.data != null) {
+            if (!/^[0-9]+$/.test(event.data) || phoneDigits(raw.slice(0,pos)+event.data+raw.slice(end)).length>10) { event.preventDefault(); return; }
+          }
           if(pos==null||pos!==end||!["deleteContentBackward","deleteContentForward"].includes(event.inputType))return;
           const backwards=event.inputType==="deleteContentBackward";
           let i=backwards?pos-1:pos;
@@ -2116,12 +2337,13 @@
           if(i<0||i>=raw.length||raw[i]==="+")return;
           event.preventDefault();
           const prefix=raw.slice(0,i),digitsBefore=prefix.replace(/[^0-9]/g,"").length;
-          phone.value=formatPhoneValue(prefix+raw.slice(i+1));
+          phone.value=formatPhoneValue(prefix+raw.slice(i+1)); phoneBeforeEdit=phone.value; phoneRejected=false;
           const next=phoneCaret(phone.value,digitsBefore);phone.setSelectionRange(next,next);
           updatePhoneValidity();
           phone.dispatchEvent(new Event("change",{bubbles:true}));
         });
         phone.addEventListener("blur",updatePhoneValidity);
+        form.addEventListener("reset",()=>{phoneBeforeEdit="";phoneRejected=false;phone.setCustomValidity("");});
 
         roundTrip.addEventListener("change", function () {
           returnTripSection.style.display = roundTrip.checked ? "block" : "none";
@@ -2148,7 +2370,7 @@
 
           const selectedDate = new Date(bookingDate.value + "T" + bookingTime.value + ":00-04:00");
           const nowCheck = new Date();
-          const sameRoute = Boolean(serviceType.value === "transfer" && pickup.value && dropoff.value && pickup.value === dropoff.value);
+          const sameRoute = sameTransferRoute();
 
           if (!Number.isFinite(selectedDate.getTime()) || selectedDate <= nowCheck) {
             alert("Please select a future time.");
@@ -2196,6 +2418,7 @@
 
         try{const prior=readRetry();if(prior?.state==="received"&&/^WEB-[A-F0-9]{16}$/.test(prior.reference))showReceived({reference:prior.reference},true);}catch{}
         setTodayMinimums();
+        restoreMultiDayDraft();
         runSelfTests();
         refreshForm();
       });

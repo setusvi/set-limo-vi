@@ -1,153 +1,74 @@
-from pathlib import Path
 from qa_common import root, reports, launch
-from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
 from threading import Thread
 from playwright.sync_api import sync_playwright
-import json,hashlib
-stage=root
+import json
+
 class Handler(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
-srv=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(stage)));Thread(target=srv.serve_forever,daemon=True).start()
-base='http://127.0.0.1:'+str(srv.server_port)
+srv=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(root)))
+Thread(target=srv.serve_forever,daemon=True).start();base='http://127.0.0.1:'+str(srv.server_port)
 checks=[]
 def ck(v,label):
- if not v: raise AssertionError(label)
+ assert v,label
  checks.append(label)
-def choose(page,sel,v):page.locator(sel).select_option(v,force=True)
-def check_box(page,sel,state):
- box=page.locator(sel)
- box.scroll_into_view_if_needed()
- page.wait_for_timeout(200)
- box.set_checked(state,timeout=5000)
- assert box.is_checked()==state,sel
-def hp(page,total,desc):
- ck(page.locator('#total-price').inner_text()==str(total),desc)
- ck(page.locator('#estimate-total-row').is_visible(),desc+' visible')
-def hreview(page,desc):
- ck(not page.locator('#estimate-total-row').is_visible(),desc+' no numeric')
- ck(page.locator('#total-price').inner_text()=='',desc+' stale cleared')
-def bp(page,total,desc):
- ck('$'+str(total) in page.locator('#pricingText').inner_text(),desc)
-def breview(page,desc):
- x=page.locator('#pricingText').inner_text()
- ck('$' not in x and ('Quote' in x or 'quote' in x or 'Select' in x or 'vehicle' in x),desc+': '+x)
+
 with sync_playwright() as p:
  b=launch(p)
- for dims,entry in [(width,entry) for width in [320,390,800,1280] for entry in ('index.html','booking.html')]:
-  width=dims
-  page=b.new_page(viewport={'width':width,'height':850})
-  page.context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') and r.request.method=='GET' else r.abort())
-  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-  page.goto(base+'/'+entry)
-  if entry=='booking.html':
-   page.wait_for_url('**/index.html#book')
-   ck(page.locator('form#booking-form').count()==1,f'{width} QR routes to canonical form')
-  ck(page.locator('.hero-brand').inner_text().strip().upper()=='SUPERB',f'{width} original wordmark')
-  ck(page.locator('.hero-descriptor').inner_text().strip().upper()=='EXECUTIVE TRANSPORTATION',f'{width} original subtitle')
-  ck(page.locator('.hero-divider > span').count()==2 and page.locator('.hero-divider > i').count()==1,f'{width} original diamond with two lines')
-  brand,descriptor,divider=page.evaluate("() => ['.hero-brand','.hero-descriptor','.hero-divider'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return {y:r.top,height:r.height}})")
-  ck(brand['y']+brand['height']<=descriptor['y'] and descriptor['y']+descriptor['height']<=divider['y'],f'{width} stacked geometry')
-  ck(page.locator('.hero-title').evaluate('(e)=>e.scrollWidth<=e.clientWidth'),f'{width} no heading overflow')
-  ck(page.locator('.hero-divider i').evaluate('(e)=>getComputedStyle(e).transform')!='none',f'{width} diamond rotation')
-  page.locator('#home').screenshot(path=str(reports/f'header-{width}-{entry}.png'))
-  expected=[['transfer','Airport & Private Transfers','Point-to-Point Transfer'],['private-charter','Private Chauffeur (Hourly / Daily)','Private Charter / Chauffeur'],['event','Weddings & Special Events','Event Service'],['multi-day','Multi-Day / On-Call Service','Multi-Day / On-Call Transportation']]
-  actual=page.locator('#service-type option').evaluate_all('(options) => options.filter(o=>o.value).map(o=>[o.value,o.textContent,o.dataset.bookingLabel])')
-  ck(actual==expected,f'{width} customer labels and preserved booking identifiers')
-  nav=page.locator('nav a[href="#book"]');ck(nav.count()==1 and nav.inner_text()=='Reserve Now',f'{width} reserve navigation label');ck(page.locator('#book').count()==1,f'{width} reservation target exists')
-  ck(page.locator('#book h2').inner_text()=='Reservation Request' and page.locator('#submit-button').inner_text()=='Review Reservation Request',f'{width} clear request action')
-  ck(not page.locator('#service-price-guidance').is_visible(),f'{width} blank choice hides guidance')
-  home_locations=page.locator('#pickup option').evaluate_all('(els)=>els.filter(e=>e.value).map(e=>e.textContent)');ck(len(home_locations)==26 and home_locations==page.locator('#dropoff option').evaluate_all('(els)=>els.filter(e=>e.value).map(e=>e.textContent)'),f'{width} unified home route list')
-  ck(page.locator('#round-trip').is_visible() and page.locator('#round-trip').is_disabled() and page.locator('#extra-stop').is_visible(),f'{width} both route controls visible before service selection')
-  choose(page,'#service-type','transfer')
-  ck(page.locator('#round-trip').is_visible() and page.locator('#round-trip').is_enabled() and page.locator('#extra-stop').is_visible(),f'{width} both route controls active for transfers')
-  ck(page.locator('#passenger-capacity-help').count()==0,f'{width} no loose passenger text')
-  ck(page.locator('#number-of-passengers').input_value()=='' and page.locator('#number-of-passengers option').first.inner_text()=='' and page.locator('#number-of-passengers option').first.get_attribute('hidden') is not None,f'{width} empty passenger selector')
-  ck(not page.locator('#number-of-passengers').evaluate('(e)=>e.validity.valid'),f'{width} selection remains required')
-  ck(page.locator('#number-of-passengers option').evaluate_all('(o)=>o.map(e=>e.value)')==['','1','2','3','4','5','6','7'],f'{width} passenger numeric choices unchanged')
-  ck(page.locator('#number-of-passengers option[value="7"]').inner_text()=='7+ (additional vehicle required)',f'{width} overflow dropdown label')
-  ck('Superb Executive Transportation offers private chauffeur service in St. Thomas, with St. John service by arrangement.' in page.locator('body').inner_text() and 'Our executive van seats up to six passengers.' in page.locator('body').inner_text(),f'{width} approved About and capacity copy')
-  ck(page.locator('#services .card h3').all_inner_texts()==['Airport & Private Transfers','Private Chauffeur (Hourly / Daily)','Weddings & Special Events','Multi-Day / On-Call Service'],f'{width} matching service cards')
-  cards=page.locator('#services .card p').all_inner_texts();ck(len(cards)==4 and 'St. John by arrangement' in cards[0] and 'Hourly: 3–4 hours. Daily: 5–8 hours.' in cards[1] and 'corporate events' in cards[2] and 'daily itinerary' in cards[3],f'{width} concise service descriptions match actual offering')
-  ck(not page.locator('#hours-requested-row').is_visible() and page.locator('#hours-requested').input_value()=='2',f'{width} transfer duration hidden with internal value')
-  ck(not page.locator('#service-agreement-note').is_visible(),f'{width} transfer no extra agreement')
-  guide=page.locator('#service-price-guidance')
-  ck(not guide.is_visible() and not page.locator('#price-breakdown').is_visible(),f'{width} service choice stays clean until passenger selection')
-  ck(page.evaluate("document.querySelector('#number-of-passengers').closest('.form-row').nextElementSibling.id==='price-breakdown'"),f'{width} fare immediately follows passenger selection')
-  for pax,ow,rt in [(1,150,275),(2,175,325),(3,175,325),(4,175,325),(5,200,375),(6,200,375)]:
-   choose(page,'#number-of-passengers',str(pax));ck(guide.inner_text().strip()==f'{chr(36)}{ow} one way',f'{width} default one-way fare only {pax}')
-   ck(guide.is_visible() and page.locator('#price-breakdown').is_visible(),f'{width} selected tier displayed in passenger fare card {pax}')
-  check_box(page,'#round-trip',True)
-  for pax,rt in [(1,275),(2,325),(3,325),(4,325),(5,375),(6,375)]:
-   choose(page,'#number-of-passengers',str(pax));ck(guide.inner_text().strip()==f'{chr(36)}{rt} round trip\nSave {chr(36)}25',f'{width} selected round trip only {pax}')
-  check_box(page,'#round-trip',False)
-  ck(guide.inner_text().strip()=='$200 one way' and not page.locator('#return-trip-section').is_visible(),f'{width} uncheck restores only one-way price and hides return')
-  hreview(page,f'{width} incomplete')
-  choose(page,'#pickup','cyril-e-king-airport');choose(page,'#dropoff','red-hook')
-  for i in range(1,7):
-   one_way=[150,175,175,175,200,200][i-1];choose(page,'#number-of-passengers',str(i));hp(page,one_way,f'{width} airport {i}');ck(f'Estimated trip fare: {chr(36)}{one_way}' in guide.inner_text(),f'{width} inline estimate {i}')
-  ck(not page.locator('#round-trip-discount-row').is_visible(),f'{width} discount hidden one-way')
-  check_box(page,'#round-trip',True)
-  for i in range(1,7):
-   rt=[275,325,325,325,375,375][i-1];choose(page,'#number-of-passengers',str(i));hp(page,rt,f'{width} airport round trip {i}');ck(f'Estimated trip fare: {chr(36)}{rt}' in guide.inner_text(),f'{width} inline roundtrip {i}')
-   ck(page.locator('#round-trip-discount-row').is_visible() and 'Save $25' in page.locator('#round-trip-discount-row').inner_text(),f'{width} visible $25 discount {i}');ck(page.locator('#estimate-trip-kind').inner_text()=='round trip' and not page.locator('#base-rate-row').is_visible() and not page.locator('#round-trip-adjustment-row').is_visible(),f'{width} selected route shows only round-trip total and savings {i}')
-  choose(page,'#number-of-passengers','7');hreview(page,f'{width} group 7');ck(not page.locator('#passenger-warning').is_visible() and page.locator('#overflow-count').is_visible(),f'{width} no repeated overflow notice');ck(guide.inner_text().strip()=='We’ll confirm the additional vehicle arrangement and send your custom quote.' and page.locator('#service-estimate-label').text_content().strip()=='Pricing',f'{width} concise seven quote');ck(page.locator('#submit-button').is_disabled() and page.locator('#overflow-count').is_visible(),f'{width} group requires exact count');page.locator('#overflow-count').fill('6');ck(page.locator('#passenger-warning').is_visible() and '7 to 100' in page.locator('#passenger-warning').inner_text() and page.locator('#submit-button').is_disabled(),f'{width} invalid count shows useful validation');page.locator('#overflow-count').fill('8');ck(page.locator('#submit-button').is_enabled() and page.locator('#total-price').inner_text()=='' and not page.locator('#passenger-warning').is_visible() and guide.inner_text().strip()=='We’ll confirm the additional vehicle arrangement and send your custom quote.',f'{width} group eight online quote only')
-  choose(page,'#number-of-passengers','6');check_box(page,'#round-trip',False);hp(page,200,f'{width} return to six');ck(not page.locator('#round-trip-discount-row').is_visible(),f'{width} discount clears on one-way')
-  choose(page,'#dropoff','st-john');hreview(page,f'{width} St John')
-  choose(page,'#dropoff','villa-private-residence');hreview(page,f'{width} custom')
-  choose(page,'#dropoff','red-hook');check_box(page,'#extra-stop',True);hreview(page,f'{width} extra stop')
-  check_box(page,'#extra-stop',False)
-  for service in ['private-charter','event','multi-day']:
-   choose(page,'#service-type',service);hreview(page,f'{width} {service}');ck(page.locator('#hours-requested-row').is_visible()==(service!='multi-day'),f'{width} correct duration visibility {service}');ck(('$375' in guide.inner_text() if service=='private-charter' else 'Request for Quote' in guide.inner_text() and '$' not in guide.inner_text()),f'{width} inline quote {service}')
-   ck('quote' in page.locator('#review-estimate-message').inner_text().lower(),f'{width} {service} quote text')
-   ck(page.locator('#service-agreement-note').count()==0,f'{width} {service} redundant notice removed')
-   ck('not a confirmed reservation' in page.locator('#reservation-review').text_content() and page.locator('#review-policy-links a[href="terms.html"]').count()==1,f'{width} {service} confirmation and terms retained at review')
-
-  choose(page,'#service-type','private-charter')
-  ck(page.locator('#hours-requested').input_value()=='3',f'{width} chauffeur starts at 3')
-  ck(page.locator('#hours-requested option').all_text_contents()==['']+[f'{i} hours - '+('Hourly' if i<=4 else 'Daily') for i in range(3,9)]+['9+ hours - Custom quote'],f'{width} chauffeur packages')
-  for hours,rate in [(3,375),(4,500),(5,550),(6,650),(7,725),(8,800)]:
-   for pax in ('1','6'):
-    choose(page,'#number-of-passengers',pax);choose(page,'#hours-requested',str(hours));ck(f'{chr(36)}{rate} per private vehicle' in guide.inner_text(),f'{width} package {hours} pax {pax}');hreview(page,f'{width} package {hours} pending confirmation')
-  choose(page,'#hours-requested','9+');ck('Request for Quote' in guide.inner_text() and '$' not in guide.inner_text(),f'{width} extended quote');ck(page.locator('#special-requests').get_attribute('required') is not None and not page.locator('#special-requests').evaluate('(e)=>e.validity.valid'),f'{width} extended details required');page.locator('#special-requests').fill('10 hours; three stops');ck(page.locator('#special-requests').evaluate('(e)=>e.validity.valid'),f'{width} extended details accepted');page.locator('#special-requests').fill('')
-  choose(page,'#hours-requested','8');choose(page,'#number-of-passengers','7');ck(guide.inner_text().strip()=='We’ll confirm the additional vehicle arrangement and send your custom quote.',f'{width} chauffeur overflow quote');choose(page,'#number-of-passengers','6')
-  choose(page,'#dropoff','st-john');ck('Request for Quote' in guide.inner_text() and '$' not in guide.inner_text(),f'{width} chauffeur St John quote');choose(page,'#dropoff','red-hook')
-  choose(page,'#hours-requested','8')
-  choose(page,'#dropoff','ritz-carlton-st-thomas')
-  ck(page.locator('#hours-requested').input_value()=='8',f'{width} route change preserves chauffeur choice')
-  choose(page,'#service-type','event')
-  ck(page.locator('#hours-requested').input_value()=='3',f'{width} event reset to 3')
-  ck(page.locator('#hours-requested option').all_text_contents()==['']+[f'{i} hours' for i in range(3,13)],f'{width} event 3-12')
-  choose(page,'#hours-requested','11')
-  choose(page,'#number-of-passengers','4')
-  ck(page.locator('#hours-requested').input_value()=='11',f'{width} passenger change preserves event choice')
-  choose(page,'#service-type','private-charter')
-  ck(page.locator('#hours-requested').input_value()=='3',f'{width} chauffeur resets after event')
-  choose(page,'#service-type','multi-day')
-  ck(not page.locator('#hours-requested-row').is_visible() and page.locator('#hours-requested').input_value()=='',f'{width} multi-day clears single duration')
-  choose(page,'#service-type','transfer')
-  ck(not page.locator('#hours-requested-row').is_visible() and page.locator('#hours-requested').input_value()=='2',f'{width} transfer hidden planning allowance')
-  choose(page,'#service-type','transfer');choose(page,'#pickup','red-hook');choose(page,'#dropoff','ritz-carlton-st-thomas');choose(page,'#number-of-passengers','4');hp(page,180,f'{width} known nonairport four preserved');ck('Estimated trip fare: $180' in guide.inner_text(),f'{width} inline nonairport estimate')
-  check_box(page,'#round-trip',True);hp(page,360,f'{width} nonairport roundtrip unchanged');ck(not page.locator('#round-trip-discount-row').is_visible(),f'{width} no discount nonairport')
-  check_box(page,'#round-trip',False)
-  choose(page,'#number-of-passengers','5');hreview(page,f'{width} nonairport five unresolved')
-  ck(not errors,entry+' runtime '+str(errors))
-  page.goto(base+'/index.html#book')
-  ck(page.locator('#booking-time').get_attribute('type')=='time' and page.locator('#booking-time').get_attribute('step')=='60',f'{width} exact minute input')
-  ck(page.evaluate("Boolean(document.querySelector('#number-of-passengers').compareDocumentPosition(document.querySelector('#full-name')) & Node.DOCUMENT_POSITION_FOLLOWING)"),f'{width} passenger count before contact')
-  ck(page.evaluate("Boolean(document.querySelector('#price-breakdown').compareDocumentPosition(document.querySelector('#full-name')) & Node.DOCUMENT_POSITION_FOLLOWING)"),f'{width} quote before contact')
-  page.goto(base+'/terms.html')
-  ck('$600' not in page.locator('body').inner_text() and '$120' not in page.locator('body').inner_text(),f'{width} stale charter prices absent')
-  ck('agreed in the individual quote before the reservation is confirmed' in page.locator('body').inner_text(),f'{width} current quote policy visible')
-  ck('offers four service types' in page.locator('body').inner_text() and all(x in page.locator('body').inner_text() for x in ['Airport & Private Transfers','Private Chauffeur (Hourly / Daily)','Weddings & Special Events','Multi-Day / On-Call Service']),f'{width} terms four services match')
-  ck(all(x=='Reserve Now' for x in page.locator('a[href="index.html#book"]').all_inner_texts()),f'{width} terms navigation consistent')
-  terms=page.locator('body').inner_text()
-  ck('at least 24 hours' in terms and 'qualify for a full refund' in terms and 'less than 24 hours' in terms and 'non-refundable' in terms and 'No-shows are non-refundable' in terms,f'{width} approved refund and no-show policy')
-  ck('Flight cancellations or major travel disruptions are exceptions' in terms and 'new bookings across our service types' in terms and 'Existing reservations remain subject to the terms communicated' in terms,f'{width} disruption exception and prospective policy')
-  ck('EmailJS' not in terms and 'PayPal for payment processing' in terms,f'{width} current provider disclosures')
-  page.goto(base+'/privacy.html');ck(all(x=='Reserve Now' for x in page.locator('a[href="index.html#book"]').all_inner_texts()) and page.locator('a[href="index.html#book"]').count()==2,f'{width} privacy nav consistent');ck('does not automatically confirm a reservation' in page.locator('body').inner_text(),f'{width} privacy request boundary unchanged');ck(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'{width} privacy no horizontal overflow');ck(page.locator('h2').count()==13,f'{width} all privacy sections retained')
-  page.close()
+ for width in [320,390,800,1280]:
+  for entry in ['index.html','booking.html']:
+   page=b.new_page(viewport={'width':width,'height':850});t=f'{width} {entry}';errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+   page.context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') and r.request.method=='GET' else r.abort())
+   page.goto(base+'/'+entry)
+   if entry=='booking.html':page.wait_for_url('**/index.html#book')
+   g=lambda x:page.locator('#'+x);s=g('service-type');h=g('hours-requested');fare=g('price-breakdown');pax=g('number-of-passengers');pick=g('pickup');drop=g('dropoff');rt=g('round-trip');stop=g('extra-stop');note=g('special-requests')
+   hint=lambda:h.locator('option:checked').inner_text()
+   def numeric(total,desc):ck(g('total-price').inner_text()==str(total) and g('estimate-total-row').is_visible(),t+' '+desc)
+   def manual(desc):ck(not g('estimate-total-row').is_visible() and g('total-price').inner_text()=='',t+' '+desc+' no stale numeric')
+   def choose(e,v):e.select_option(str(v),force=True)
+   def toggle(e,state):e.scroll_into_view_if_needed();e.set_checked(state,timeout=5000);ck(e.is_checked()==state,t+' route option')
+   ck(g('booking-form').count()==1 and g('book').count()==1,t+' canonical form')
+   ck(page.locator('.hero-brand').inner_text().strip().upper()=='SUPERB' and page.locator('.hero-descriptor').inner_text().strip().upper()=='EXECUTIVE TRANSPORTATION',t+' original wordmark')
+   ck(page.locator('.hero-divider > span').count()==2 and page.locator('.hero-divider > i').count()==1 and page.locator('.hero-divider i').evaluate('(e)=>getComputedStyle(e).transform')!='none',t+' diamond motif')
+   ck(page.locator('.hero-title').evaluate('(e)=>e.scrollWidth<=e.clientWidth') and page.evaluate('document.documentElement.scrollWidth<=innerWidth'),t+' no horizontal overflow')
+   brand,descriptor,divider=page.evaluate("() => ['.hero-brand','.hero-descriptor','.hero-divider'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return {y:r.top,height:r.height}})")
+   ck(brand['y']+brand['height']<=descriptor['y'] and descriptor['y']+descriptor['height']<=divider['y'],t+' stacked geometry')
+   ck(page.locator('#home .brand-triad li span').all_inner_texts()==['Luxury','Comfort','Discreet'],t+' owner branding')
+   expected=[['transfer','Airport & Private Transfers','Point-to-Point Transfer'],['event','Weddings, Funerals & Special Events','Event Service'],['private-charter','Private Chauffeur','Private Charter / Chauffeur']]
+   ck(s.locator('option').evaluate_all('(xs)=>xs.filter(o=>o.value).map(o=>[o.value,o.textContent,o.dataset.bookingLabel])')==expected,t+' three exact choices and stable identifiers')
+   ck(page.locator('#services .service-item h3').count()==3 and [' '.join(x.split()).lower() for x in page.locator('#services .service-item h3').all_inner_texts()]==['private transfers','special occasions','business & corporate'],t+' unified service hierarchy')
+   ck('Our executive van seats up to six passengers.' in page.locator('body').inner_text(),t+' approved capacity copy')
+   ck(page.locator('nav a[href="#book"]').count()==1 and page.locator('nav a[href="#book"]').inner_text()=='Reserve Now' and g('submit-button').inner_text()=='Review Reservation Request',t+' clear action')
+   ck(pick.locator('option').evaluate_all('(xs)=>xs.filter(e=>e.value).map(e=>e.textContent)')==drop.locator('option').evaluate_all('(xs)=>xs.filter(e=>e.value).map(e=>e.textContent)') and pick.locator('option').count()==27,t+' unified route list')
+   ck(rt.is_disabled() and rt.is_visible() and stop.is_visible(),t+' initial route choices');choose(s,'transfer')
+   ck(rt.is_enabled() and h.is_visible() and h.is_disabled() and h.input_value()=='2' and 'From $150' in hint() and fare.is_hidden(),t+' fixed allowance and nonduplicate partial fare')
+   ck(pax.input_value()=='' and not pax.evaluate('(e)=>e.validity.valid') and pax.locator('option').evaluate_all('(xs)=>xs.map(e=>e.value)')==['','1','2','3','4','5','6','7'],t+' required party options')
+   ck(pax.locator('option[value="7"]').inner_text()=='7+ (additional vehicle required)',t+' clear capacity')
+   for count,amount in [(1,150),(2,175),(3,175),(4,175),(5,200),(6,200)]:
+    choose(pax,count);ck(f'From ${amount}' in hint() and fare.is_hidden(),t+f' partial one-way {count}')
+   toggle(rt,True)
+   for count,amount in [(1,275),(2,325),(3,325),(4,325),(5,375),(6,375)]:
+    choose(pax,count);ck(f'From ${amount}' in hint() and fare.is_hidden(),t+f' partial round trip {count}')
+   toggle(rt,False);ck(g('return-trip-section').is_hidden(),t+' one-way clears return')
+   choose(pick,'cyril-e-king-airport');choose(drop,'red-hook')
+   for count,ow,roundtrip in [(1,150,275),(2,175,325),(3,175,325),(4,175,325),(5,200,375),(6,200,375)]:
+    choose(pax,count);numeric(ow,f'airport one-way {count}');ck(f'${ow}' in hint() and f'${ow} one way' in fare.inner_text(),t+' exact one-way presentation')
+    toggle(rt,True);numeric(roundtrip,f'airport round-trip {count}');ck(f'${roundtrip}' in hint() and 'Save $25' in g('round-trip-discount-row').inner_text(),t+' approved discount');toggle(rt,False)
+   choose(pax,7);manual('overflow');ck(g('submit-button').is_disabled() and g('overflow-count').is_visible(),t+' exact count required');g('overflow-count').fill('6');ck(g('passenger-warning').is_visible() and g('submit-button').is_disabled(),t+' invalid count');g('overflow-count').fill('8');ck(g('submit-button').is_enabled() and 'Custom Quote' in hint(),t+' additional vehicle online quote');choose(pax,6);numeric(200,'one vehicle restored')
+   choose(drop,'st-john');manual('St John');ck(h.input_value()=='3' and 'Custom Quote' in hint(),t+' St John allowance')
+   choose(drop,'villa-private-residence');g('dropoff-address').fill('Fictional Villa A');manual('custom');ck(not note.evaluate('(e)=>e.required') and 'Custom Quote' in hint(),t+' exact address without duplicated notes')
+   choose(pick,'villa-private-residence');g('pickup-address').fill('Fictional Villa B');ck(not g('route-warning').is_visible() and 'Custom Quote' in hint() and fare.is_visible(),t+' distinct custom same category');g('pickup-address').fill('Fictional Villa A');ck(g('route-warning').is_visible() and fare.is_hidden(),t+' equal actual address blocked')
+   choose(pick,'red-hook');choose(drop,'ritz-carlton-st-thomas');choose(pax,4);numeric(180,'known non-airport four');toggle(rt,True);numeric(360,'non-airport round trip');ck(g('round-trip-discount-row').is_hidden(),t+' no inappropriate discount');toggle(rt,False);choose(pax,5);manual('unresolved non-airport five');choose(pax,4);toggle(stop,True);manual('extra stop');ck(g('stop-details').evaluate('(e)=>e.required'),t+' stop details required');toggle(stop,False)
+   for service,rates in [('private-charter',[375,500,550,650,725,800]),('event',[375,500,625,750,875,1000])]:
+    choose(s,service);ck(h.input_value()=='3' and rt.is_hidden(),t+' correct duration reset and route controls')
+    for hours,rate in enumerate(rates,3):
+     for count in [1,6]:
+      choose(pax,count);choose(h,hours);ck(f'${rate}' in hint() and f'${rate}' in fare.inner_text() and 'ESTIMATED FARE' in fare.inner_text(),t+f' {service} {hours}h {count} pax');manual(service+' owner review')
+    choose(h,'9+');ck('Custom Quote' in hint() and note.evaluate('(e)=>e.required&&!e.validity.valid'),t+' extended itinerary required');note.fill('10 hours; three stops');ck(note.evaluate('(e)=>e.validity.valid'),t+' extended details accepted');note.fill('');choose(h,8);choose(pax,7);g('overflow-count').fill('8');ck('Custom Quote' in hint(),t+' overflow quote');choose(pax,6);choose(drop,'st-john');ck('Custom Quote' in hint(),t+' St John timed quote');choose(drop,'ritz-carlton-st-thomas');ck(h.input_value()=='8',t+' route retains duration')
+   choose(s,'private-charter');choose(h,'multi-day');ck(g('multi-day-end-date').is_visible() and g('multi-day-end-date').evaluate('(e)=>e.required') and note.evaluate('(e)=>e.required') and 'Quote' in hint(),t+' grouped multi-day requires end and itinerary');ck(note.get_attribute('placeholder')=='Daily times and stops.',t+' concise itinerary prompt');choose(s,'transfer');ck(h.is_disabled() and h.input_value()=='2' and g('multi-day-end-date').is_hidden(),t+' transfer restores mode')
+   ck(g('booking-time').get_attribute('type')=='time' and g('booking-time').get_attribute('step')=='60',t+' exact minutes');ck(page.evaluate("Boolean(document.querySelector('#full-name').compareDocumentPosition(document.querySelector('#price-breakdown')) & Node.DOCUMENT_POSITION_FOLLOWING)"),t+' final fare follows contact and details');ck('not a confirmed reservation' in g('reservation-review').text_content() and g('review-policy-links').locator('a[href="terms.html"]').count()==1,t+' review authorization and terms retained')
+   ck(not errors,t+' no runtime errors');page.goto(base+'/terms.html');terms=page.locator('body').inner_text();ck('offers three service types' in terms and all(x in terms for x in ['Airport & Private Transfers','Private Chauffeur','Weddings, Funerals & Special Events','Multi-Day / On-Call service']),t+' terms match three categories');ck('$600' not in terms and '$120' not in terms and 'agreed in the individual quote before the reservation is confirmed' in terms,t+' no stale fixed terms rates');ck('at least 24 hours' in terms and 'qualify for a full refund' in terms and 'less than 24 hours' in terms and 'non-refundable' in terms and 'No-shows are non-refundable' in terms,t+' approved refund/no-show policy');ck('Flight cancellations or major travel disruptions are exceptions' in terms and 'new bookings across our service types' in terms and 'Existing reservations remain subject to the terms communicated' in terms,t+' disruption/prospective policy');ck('EmailJS' not in terms and 'PayPal for payment processing' in terms and all(x=='Reserve Now' for x in page.locator('a[href="index.html#book"]').all_inner_texts()),t+' provider and navigation disclosures')
+   page.goto(base+'/privacy.html');ck('does not automatically confirm a reservation' in page.locator('body').inner_text() and page.locator('h2').count()==13 and page.evaluate('document.documentElement.scrollWidth<=innerWidth'),t+' privacy boundary and sections intact');ck(all(x=='Reserve Now' for x in page.locator('a[href="index.html#book"]').all_inner_texts()) and page.locator('a[href="index.html#book"]').count()==2,t+' privacy navigation');page.close()
  b.close()
-srv.shutdown()
-(reports/'regression.json').write_text(json.dumps({'checks':checks,'passed':len(checks),'sha256':{f:hashlib.sha256((stage/f).read_bytes()).hexdigest() for f in ['index.html','booking.html','pricing-policy.js','terms.html','privacy.html']}},indent=2))
-print('PASS',len(checks),'isolated actual browser checks; no submissions or external requests')
+srv.shutdown();(reports/'regression.json').write_text(json.dumps({'passed':len(checks),'checks':checks},indent=2),encoding='utf-8');print('PASS',len(checks),'website regression checks')

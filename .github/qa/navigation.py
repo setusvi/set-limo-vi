@@ -74,6 +74,13 @@ with sync_playwright() as p:
     ck(page.locator('#multi-day-end-date').is_visible() and page.locator('#multi-day-end-date').get_attribute('required') is not None and page.locator('label[for="booking-time"]').text_content()=='Start Time',f'{width} grouped chauffeur multi-day has date range')
     svc.select_option('transfer')
     ck(not page.locator('#multi-day-end-date').is_visible() and page.locator('label[for="booking-time"]').text_content()=='Service Time' and page.locator('#special-requests').get_attribute('required') is None,f'{width} transfer restores date/time and removes extended requirement')
+    for field,key,alias,full in [('pickup','red-hook','Red Hook Ferry','Red Hook / Urman Victor Fredericks Marine Terminal'),('dropoff','downtown-charlotte-amalie','Charlotte Amalie Ferry','Downtown Charlotte Amalie / Edward W. Blyden IV Marine Terminal')]:
+     route=page.locator('#'+field);route.select_option(key);display=page.locator('#'+field+'-display-alias')
+     ck(display.is_visible() and display.inner_text()==alias and display.get_attribute('aria-hidden')=='true',f'{width} {field} closed label accessible native alias')
+     ck(route.input_value()==key and route.locator('option:checked').inner_text()==full,f'{width} {field} canonical native value and full option retained')
+     ck(display.evaluate('e=>e.scrollWidth<=e.clientWidth'),f'{width} {field} short label fits')
+     display.scroll_into_view_if_needed();ck(display.evaluate('e=>{const r=e.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e.previousElementSibling}'),f'{width} {field} pointer reaches native picker')
+    page.locator('#pickup').focus();page.locator('#pickup').press('End');ck(page.locator('#pickup').input_value()=='other' and page.locator('#pickup-display-alias').is_hidden(),f'{width} keyboard custom option updates display')
     page.locator('#gallery').scroll_into_view_if_needed()
     page.wait_for_function("Array.from(document.querySelectorAll('#gallery img')).every(i=>i.complete&&i.naturalWidth>0)")
     ck(page.locator('#gallery img').count()==3,f'{width} all gallery images loaded')

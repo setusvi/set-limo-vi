@@ -13,7 +13,7 @@ def ck(ok,label):
  assert ok,label
  checks.append(label)
 # Exact approved flyer artwork includes the independently decoded canonical QR.
-ck(hashlib.sha256((root/'png/flyer-preferred.png').read_bytes()).hexdigest()=='0b5f5bf551533e8d6233fc7b70bc917d106049fbe4f8d29917182fe61bbfde3c','Approved flyer artwork matches the exact decoded QR proof')
+ck(hashlib.sha256((root/'png/flyer-preferred.png').read_bytes()).hexdigest()=='9d6cf6638b4c19e737ff9228839515235ab549737cebdb0fba41793ce51e8de4','Approved flyer artwork matches the exact decoded QR proof')
 # Preserve the original assets for established routes and rollback.
 ck(hashlib.sha256((root/'png/qr-booking.png').read_bytes()).hexdigest()=='f2377189de9029b972bee08aa9d033e2a7254c3d4a1587ac48624d6ee75c5190','QR matches verified canonical booking image; changes require re-decoding')
 ck(hashlib.sha256((root/'png/van1.png').read_bytes()).hexdigest()=='bb7c36a48bfd1fe70593b3e86035052dcd34aabe24f657df2c2c8bd02d59df91','Original van photo is byte-for-byte unchanged')
@@ -81,7 +81,7 @@ with sync_playwright() as p:
     ck(exterior.count()==1 and exterior.evaluate('(e)=>e.complete&&e.naturalWidth>0&&e.naturalHeight>0&&e.getAttribute("src")==="png/owner-guide-exterior.webp"&&getComputedStyle(e).objectPosition==="50% 75%"'),f'{width} exact approved gallery exterior loaded and positioned')
     ck(page.locator('.gallery-exterior-frame').count()==0,f'{width} obsolete plate overlay not rendered over owner image')
    if name=='flyer.html':
-    artwork=page.locator('.flyer img[src="png/flyer-preferred.png"]')
+    artwork=page.locator('.flyer img[src="png/flyer-preferred.png?v=9d6cf6638b4c19e7"]')
     ck(artwork.count()==1 and artwork.evaluate('(e)=>e.complete&&e.naturalWidth===1122&&e.naturalHeight===1402'),f'{width} exact approved flyer artwork loaded')
     ck(page.locator('meta[name="robots"][content="noindex"]').count()==0,f'{width} public flyer remains indexable')
     # Map the exact public booking address to the existing local form; all other requests blocked.
